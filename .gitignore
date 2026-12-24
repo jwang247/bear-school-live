@@ -1,0 +1,46 @@
+# Dependencies and generated builds
+node_modules/
+dist/
+coverage/
+.build/
+DerivedData/
+*.app/
+*.dSYM/
+*.zip
+*.dmg
+*.tgz
+
+# Local settings, credentials and logs
+.env
+.env.*
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+*.token
+*.local.*
+*.log
+*.sqlite*
+*.db
+*.jsonl
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Personal images, recordings and broadcast captures
+avatars/
+screenshots/
+recordings/
+*.jpg
+*.jpeg
+*.heic
+*.mp4
+*.mov
+*.webm
+*.m4a
+*.mp3
+*.wav
+!/media/winter.mp3
+!/media/bells.wav

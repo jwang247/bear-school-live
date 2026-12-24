@@ -1,0 +1,30 @@
+{
+  "name": "bear-school-winter",
+  "version": "1.6.3",
+  "private": true,
+  "type": "module",
+  "description": "熊熊小学圣诞联欢会 · 竖屏弹幕互动游戏与本地窗口识别",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:catalogue": "npm run test:vision && node tests/catalogue.mjs",
+    "test:window": "node tests/window.mjs && node tests/window.mjs --basic",
+    "test:vision": "mkdir -p dist && swiftc native/Recognition.swift tests/vision.swift -o dist/read-test && node tests/pipeline.mjs",
+    "test:browser": "npm run test:vision && node tests/web-ocr.mjs",
+    "build": "node build/pack.mjs",
+    "guide": "node build/guide.mjs",
+    "web": "node build/portable.mjs && node build/rehearsal.mjs",
+    "test:portable": "npm run web && swiftc -parse-as-library tests/Portable.swift -o dist/PortableBench && dist/PortableBench",
+    "test:mac": "bash build/bench.sh",
+    "test:bundle": "npm run mac && dist/启动熊熊小学圣诞联欢会.command --self-test",
+    "mac": "bash build/app.sh"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "tesseract.js-core": "6.1.2",
+    "@tesseract.js-data/chi_sim": "1.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11",
+    "@napi-rs/canvas": "0.1.80"
+  }
+}

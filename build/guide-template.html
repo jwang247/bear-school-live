@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' file: data:;style-src 'unsafe-inline';script-src 'unsafe-inline';media-src 'self' file:;">
+<title>熊熊小学圣诞联欢会 · 主播手册</title>
+<style>
+:root{--ink:#193f3f;--mute:#4c6965;--green:#15594e;--accent:#be2535;--line:#e0e3d4;--cream:#f8f4e6;--yellow:#ffda78}
+*{box-sizing:border-box}
+html{scroll-padding-top:75px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.78 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+a{color:#0f615e;text-underline-offset:4px;text-decoration-color:#6db4a1}a:hover{text-decoration-thickness:2px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #df745d;outline-offset:3px}
+main,nav{width:min(1080px,94%);margin:auto}
+nav{display:flex;align-items:center;gap:22px;overflow-x:auto;white-space:nowrap;padding:10px 0;font-size:14px}
+nav strong{margin-right:auto;font-weight:820}nav a{color:#265954;text-decoration:none;font-weight:650}nav b{color:var(--accent);font-size:22px;vertical-align:middle}
+header{background:#faf7edfb;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+h1,h2,h3,p{margin:0}h2{font-size:clamp(23px,3vw,30px);line-height:1.45}h3{font-size:19px;margin-bottom:8px}
+p+p,p+ul,.steps{margin-top:14px}
+section,article,aside,.panel{background:#fffef8;border-radius:23px;border:1px solid var(--line);padding:clamp(18px,3.1vw,38px)}
+section,aside{margin-top:22px}section>h2+p,.subtitle{color:var(--mute);margin-top:7px}
+.lead{background:radial-gradient(ellipse at 87% 25%,#347666,transparent 66%),#134b43;color:#f8ffeb;display:grid;grid-template-columns:1fr 238px;align-items:center;gap:32px;padding:clamp(26px,5vw,60px);position:relative;overflow:hidden;border:7px solid #dba166;box-shadow:inset 0 0 0 2px #a36539;border-radius:27px}
+.lead small{color:#cae7d3;font-weight:600;letter-spacing:.08em}h1{font-size:clamp(36px,5.4vw,60px);line-height:1.42;letter-spacing:.035em;margin:12px 0 18px;font-weight:900}h1 span{color:var(--yellow)}
+.lead p{font-size:17px;max-width:545px}.lead a{color:#fff7dc;text-decoration-color:#a5c8b7}.lead .start{display:inline-block;background:var(--yellow);color:#303c34;text-decoration:none;padding:11px 22px;border-radius:12px;font-weight:750;margin-right:18px;box-shadow:0 3px 0 #b78340}
+.lead .start:hover{background:#ffe49b}.lead .links{margin-top:24px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.lead img{display:block;width:100%;border:7px solid ivory;border-radius:16px;transform:rotate(3deg);box-shadow:2px 7px 25px #092d2b65}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+article{padding:21px;background:#f9f8ec;border-radius:17px;overflow-wrap:anywhere}article h3{color:var(--green)}article span.step{font-size:13px;color:var(--green);background:#d2eadb;border-radius:8px;display:inline-block;padding:1px 10px;margin-right:10px}
+code{font-size:.94em;line-height:1.7;font-family:inherit;font-weight:700;color:#0a5c53;border-radius:6px;background:#def2e5;padding:1px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+em{font-style:normal;color:#a0452d;font-weight:700}ol,ul{padding-left:1.4em;margin:9px 0 0}li+li{margin-top:6px}li::marker{color:#207663;font-weight:800}
+.live{display:grid;grid-template-columns:minmax(228px,.62fr) 1.5fr;gap:24px;align-items:start;margin-top:24px}
+.player{position:sticky;top:72px}.player p,.fine{font-size:14px;color:var(--mute);margin-top:10px}
+video{display:block;aspect-ratio:9/16;width:100%;background:#164a45;border-radius:16px;box-shadow:0 2px 9px #2a6b551e}
+#tour,.short{max-height:76vh;width:auto;max-width:100%;margin:0 auto}
+.live>div{min-width:0}
+table{border-collapse:collapse;width:100%;text-align:left;line-height:1.4;font-size:15px}
+th,td{padding:11px 7px;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{font-size:13px;color:var(--mute);background:#eef5e9}tbody tr:hover,tbody tr.now{background:#fff5d7}
+table small{display:block;color:#687063;font-size:12px;font-weight:480;margin:4px 0 0}
+button{border:none;cursor:pointer;border-radius:8px;color:#114e42;background:#e4efe5;font:650 13px/1.5 system-ui;white-space:nowrap;padding:7px 9px;font-variant-numeric:tabular-nums}button:hover,.now button{background:var(--yellow)}
+.note{padding:13px 16px;margin-top:16px;background:#fff4d4;border-left:4px solid #eeb54f;border-radius:7px 14px 14px 7px;font-size:15px}
+.stepList>li{padding:5px 0}.stepList>li::marker{color:#ae5f29}
+details{border-top:1px solid var(--line);padding:9px 0;margin-top:14px}summary{cursor:pointer;font-weight:700;color:#205450;padding:5px 0}details p{margin-top:9px}
+footer{padding:24px 6px 42px;color:var(--mute);font-size:14px}
+@media(max-width:920px){.lead{grid-template-columns:1fr 190px;gap:22px}.live{gap:16px;grid-template-columns:198px 1fr}.lead p{font-size:16px}section{padding:20px}table{font-size:13px}th,td{padding:10px 4px}}
+@media(max-width:760px){.cols,.live{grid-template-columns:1fr}.player{position:static}.player p{text-align:center}.player video{max-height:66vh}.lead{grid-template-columns:1fr}.lead img{display:none}body{font-size:15px}table{font-size:14px}nav{gap:15px}.lead .links{gap:13px}.lead .start{margin-right:2px;padding:9px 12px}.cols{gap:10px}article{padding:16px}}
+@media(max-width:520px){section,aside{padding:14px}.lead{padding:22px 17px}h1{font-size:34px}button{padding:5px 4px;font-size:11px}th,td{padding:8px 2px}table,thead th{font-size:12px}table small{font-size:11px}tbody th small{display:none}td code{padding:1px 2px}.lead .links{font-size:14px}nav strong{font-size:13px}nav{gap:12px}}
+h1{line-height:1.15}
+h1 span{display:block;font-size:1.14em;margin-top:.1em;text-shadow:0 .065em #803530;color:#ffdf91}
+.lead{background-color:#0a3c32;background-image:radial-gradient(ellipse at 80% 20%,#386c5688,transparent 73%),radial-gradient(circle,#ffffff0c 1.4px,transparent 1.6px);background-size:auto,30px 30px;border-color:#dba358;box-shadow:inset 0 0 0 3px #ffdf8a}
+.lead::before{content:"";position:absolute;inset:1px 0 auto;height:8px;background:repeating-linear-gradient(115deg,#fff1c9 0 11px,#c92839 11px 23px,#fff1c9 23px 27px,#c92839 27px 31px)}
+.lead .start{background:#bd2034;color:#fff9dd;box-shadow:0 3px 0 #77192a;border:1px solid #ffbc73}
+.lead .start:hover{background:#98162d}
+.winter-note{background:#fff2d7;border:1px solid #f0c990;border-radius:16px;padding:16px 20px;margin:18px 0}
+.winter-note strong{color:#a82332}.winter-note code{background:#ae2637;color:#fffbe3}.winter-note p+p{margin-top:6px}
+@media print{header,.player,.lead img,.links,button,video{display:none!important}.lead,.cols,.live{display:block}.lead,.lead *,a{background:white!important;color:#183e3e!important}.lead{padding:15px}section,article{break-inside:auto;padding:13px}tr,h3{break-inside:avoid}body{background:#fff;font-size:12px}main{width:100%}table{font-size:12px}th,td{padding:6px}summary{list-style:none}}
+
+html{scroll-padding-top:74px}
+.lead .links{gap:14px}
+.lead .links a{white-space:nowrap}
+.lead p:last-of-type{margin-top:18px}
+.lead a:not(.start){text-underline-offset:5px}
+.seatplan{background:#135144;border:5px solid #d6a165;border-radius:19px;padding:14px 15px 18px;color:#fff9df;overflow:hidden}
+#room{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px clamp(6px,1vw,14px)}
+.seatbox{display:grid;grid-template-columns:1fr 1fr;gap:1px}
+.seatbox button{padding:7px 0;color:#59422a;font-size:15px;background:#fff4d3;line-height:1.3;font-weight:800;border-radius:8px 2px 2px 8px}
+.seatbox button+button{border-radius:2px 8px 8px 2px}
+.seatbox button:hover,.seatbox button.mate{background:#ffdc75;color:#6a331c}
+.seatbox button[aria-pressed="true"]{background:#b2283a;color:white;box-shadow:inset 0 0 0 1px #ffd08a}
+.seatbox button:focus-visible{outline:3px solid white;outline-offset:0;z-index:1}
+.seathead{display:grid;grid-template-columns:repeat(4,1fr);font-size:13px;margin:0 0 7px;text-align:center;color:#ecd7ab;font-weight:600}
+.lectern{width:47%;color:#4e2e20;background:#f1c083;text-align:center;font-weight:720;margin:14px auto 0;font-size:13px;border-radius:8px;box-shadow:0 4px #a76a3f}
+#seatInfo{background:#fff1d8;border-radius:12px;padding:12px 14px;margin:12px 0}
+#seatInfo strong{color:#ad2738}
+#seatInfo p{margin-top:4px}
+#board tbody tr:first-child th,#board tbody tr:first-child td:last-child{font-weight:700;color:#a82637}
+#board tbody th{white-space:nowrap}
+#board td:last-child{max-width:28em}
+#board td strong{color:#175842}
+#board td small{line-height:1.55;color:#53665b}
+#board tbody tr:first-child strong{color:#a82637}
+.player #playing{color:#175842;font-weight:700}
+.photoLink{display:block;width:100%;margin:12px 0}
+.photoLink img{display:block;max-width:100%;max-height:72vh;border:1px solid #d4dfcc;border-radius:10px;margin:auto}
+@media(max-width:760px){
+  nav{flex-wrap:wrap;justify-content:center;gap:4px 16px;padding:7px 0;font-size:13px}
+  nav strong{display:none}
+  .lead .links{gap:12px 18px}.lead .start{margin:0}
+  .seatplan{padding:12px 10px 16px}
+  .seatbox button{font-size:14px;padding:10px 0}
+  .live .player{position:static}
+  #board td:last-child{padding-left:7px}
+}
+@media(max-width:425px){
+  .seatplan{padding:10px 7px 15px;border-width:4px}
+  .seathead{font-size:12px}
+  #room{gap:5px}
+  .seatbox button{font-size:13px;padding:10px 0}
+  .lead p{font-size:15px}
+  .lead .links{gap:10px 12px}
+}
+@media print {
+  #seatMap .seatbox button{display:block!important;color:#183f37!important;border:1px solid #c5bb97!important}
+  .seatplan{color:#153d31;background:white}
+  .seathead{color:#153d31}.photoLink{display:none!important}.lectern{box-shadow:none}
+}
+</style></head>
+<body>
+<header><nav aria-label="目录"><strong><b>❄</b> 主播手册</strong><a href="#start">试播</a><a href="#seatMap">座位图</a><a href="#gifts">礼物</a><a href="#chat">弹幕</a><a href="#reader">识别</a><a href="#go">开播检查</a></nav></header>
+<main>
+<section class="lead">
+<div><small>圣诞特别场　·　主播手册　/　1.6.3</small>
+<h1>熊熊小学<span>圣诞联欢会</span></h1>
+<p>教室有 4 组课桌，每组 14 人。收到小心心后，带昵称的小熊会从门口走向座位。观众也可以发「圣诞快乐」，一起点亮彩灯看雪。</p>
+<p class="links"><a class="start" href="熊熊小学圣诞联欢会-离线版.html" target="_blank" rel="noopener">打开离线版 ↗</a><a href="互动速查.html" target="_blank" rel="noopener">互动速查 ↗</a><a href="熊熊小学圣诞联欢会-Mac.zip" download>下载 Mac 版</a></p>
+<p><small>56 个座位　·　9∶16 竖屏　·　可离线彩排</small></p>
+</div>
+<img src="熊熊小学圣诞联欢会-教室预览.png" alt="熊熊小学教室，四组双人桌各七排，讲台旁有两位小熊老师">
+</section>
+<section id="start">
+<h2>第一次试播</h2>
+<p>在桌面版 Chrome 或 Edge 中打开离线版，或在 Mac 上运行本机应用。启动后自动开班。</p>
+<div class="winter-note"><p><strong>开场的虚拟同学</strong>　每班开场，4 只虚拟小熊直接入座。每班都会换一批，随机分配昵称和自绘头像。它们会和大家一起上课、答题、与同桌互动，参与计分、评奖和合影，不会产生礼物记录。</p>
+<p>全班 56 席，虚拟小熊占 4 席，观众可坐 52 席。舞台和控制台的在座总数都包含虚拟同学，并单独标出虚拟同学的数量。开场时画面中央不再显示小心心邀请卡，底部的礼物表照常显示。</p>
+<p>虚拟小熊一入座就开始 20 秒准备倒计时，无需等观众送出小心心。</p></div>
+<div class="cols">
+<article><h3><span class="step">01</span>手动试一次入场</h3>
+<p>切到「礼物」，昵称填「小鹿」，份数填 1，点 <b>小心心</b>。等小鹿坐好，在「控场」发 <code>我在哪</code>。同一昵称再点一次小心心，数量会增加，小鹿仍然只占一个座位。</p>
+<p>保持昵称为「小鹿」，到「礼物」点 <b>棒棒糖</b>。纸飞机向讲台飞去，老师抓住小鹿，带它去前排罚站 8 秒。手动操作只影响本机游戏，不会购买礼物。</p></article>
+<article><h3><span class="step">02</span>看教室热闹起来</h3>
+<p>在「控场」点 <b>进入演练</b>，确认清空测试记录。52 位虚拟同学会先坐好，留出 4 席供试验。点 <b>一分钟演练</b> 可看到抢答、巡查、换位、颁奖和合影。点 <b>礼物演练</b> 可逐项核对 12 种礼物，点任意卡片跳到对应片段。</p>
+<p><a href="熊熊小学圣诞联欢会-一分钟试播.mp4">观看一分钟竖屏试播 ↗</a></p></article>
+</div>
+<div class="note">彩排结束后，在「控场」点「结束演练 · 开新班」。若刚试过手动补录或模拟窗口，请用「设置 → 清空本场」重新开班。进入演练、清空本场、刷新或退出都会清除观众的座位、等候名单及本场记录。</div>
+</section>
+<section id="seatMap">
+<h2>4 组 × 14 人，座号怎么找</h2>
+<p>每组有 7 张双人桌。全班从后往前排，每排从左到右编 8 个号。点下图任意座号可查同桌和换位写法。在座同学名单请看游戏里的「座位」。</p>
+<div class="cols">
+<div class="mapcolumn">
+<div class="seatplan">
+<div class="seathead" aria-hidden="true"><span>第 1 组</span><span>第 2 组</span><span>第 3 组</span><span>第 4 组</span></div>
+<div id="room" role="group" aria-label="座号查询，第一行为后排，最后一行为前排"></div>
+<div class="lectern">讲台</div>
+</div>
+<p class="fine"><a href="熊熊小学圣诞联欢会-座位面板.png" target="_blank" rel="noopener">查看满座控制台 ↗</a>　可按昵称或座号查找。</p>
+</div>
+<div>
+<h3>红色为所选号，金色为同桌</h3>
+<div id="seatInfo" role="status" aria-live="polite"><strong id="deskLine"></strong><p>同桌位在 <b id="mate"></b>。想和所选座位上的同学换位，可发 <code id="seatCmd"></code>。</p></div>
+<p>在「座位」输入昵称或座号，点「查找」。若有多个结果，点高亮座位核对完整昵称、头像状态、红花和淘气次数。确认对象后可以直接替对方做动作。</p>
+<p>在座同学发 <code>换座</code> 会随机走向空位。想坐到某人旁边，发 <code>邀请同桌 小满</code>，双方至少一人旁边要有空位。被邀请的人可以回 <code>同意</code> 或 <code>拒绝</code>。邀请在 60 秒后失效。</p>
+<p>52 个观众席坐满后，新送出小心心的观众按顺序排到下一班。课堂剩余不足 6 秒，或正在颁奖、合影、离场时，新入场的同学等下一班。</p>
+</div>
+</div>
+</section>
+<section id="gifts">
+<h2>礼物互动 · 12 种礼物，11 个表演</h2>
+<p>舞台底部的「礼物互动」固定显示 12 种礼物的名称和效果。正在播放的礼物会高亮。礼物特写和真人镜头留位都不会挡住礼物表。</p>
+<p>只有 <b>小心心</b> 能领取昵称小熊。评论里写礼物名不会入座。已经在座或正在等候的观众再送小心心，只累计份数，不能多占座位或自动续班。</p>
+<div class="winter-note">
+<p><strong>先领熊，再表演</strong>　课前和课堂上，用已领熊的同一昵称触发下方玩法。还没领到小熊时，其他礼物只记数量。</p>
+<p><strong>教室布局</strong>　所有表演都在原教室进行。桌椅和其他同学的位置、大小保持不变。如果讲台中间有人罚站，加油鸭、天鹅之梦、墨镜和热气球会等这个位置空出来再开始。</p>
+<p><strong>连送与排队</strong>　每次上演一场。同一人排队或表演时连送同一种礼物，份数照记，动作和计分只触发一次。玫瑰和情书送给表演开始时的同桌。</p>
+</div>
+<div class="live">
+<div class="player">
+<video id="tour" controls preload="metadata" playsinline poster="熊熊小学圣诞联欢会-教室预览.png" src="熊熊小学圣诞联欢会-12种礼物演练.mp4" aria-label="__TOUR_SECONDS__ 秒礼物演练">请使用支持 H.264 的本地播放器。</video>
+<p id="playing" role="status">点击表中时间可跳到对应礼物。演练仅用虚拟昵称。</p>
+<p><a href="熊熊小学圣诞联欢会-12种礼物演练.mp4">单独打开 __TOUR_SECONDS__ 秒视频 ↗</a></p>
+<p><a href="熊熊小学圣诞联欢会-校长驾到与偷袭老师.mp4">热气球 · 校长驾到与天鹅之梦 · 偷袭老师（35 秒）↗</a></p>
+<p><a href="熊熊小学圣诞联欢会-三种礼物新效果.mp4">嘉豪、校霸和校长 · 46 秒 ↗</a></p>
+<p><a href="熊熊小学圣诞联欢会-嘉豪打篮球.mp4">嘉豪打篮球 · 12 秒 ↗</a></p>
+<p><a href="熊熊小学圣诞联欢会-纸飞机与同桌情书.mp4">纸飞机与同桌情书 · 27 秒 ↗</a></p>
+<p><a href="熊熊小学圣诞联欢会-校长纪念照.png" target="_blank" rel="noopener">查看 56 人校长纪念照 ↗</a></p>
+</div>
+<div>
+<table id="board"><thead><tr><th scope="col">试看</th><th scope="col">礼物</th><th scope="col">效果</th></tr></thead><tbody><!-- giftRows --></tbody></table>
+</div>
+</div>
+<div class="note">课堂倒计时结束后会先播完已排队的表演，再颁奖。若新表演预计会让课堂加时超过 30 秒，或已到下课时间，游戏只记数量。主动离座会取消自己的表演和排队，主播手动下课会结束本班表演。</div>
+<details><summary>查看主播礼物面板</summary>
+<a class="photoLink" href="熊熊小学圣诞联欢会-礼物面板.png" target="_blank" rel="noopener"><img src="熊熊小学圣诞联欢会-礼物面板.png" alt="主播礼物面板，列出 12 种礼物的名称、效果和本场收到的份数"></a>
+<p>在「礼物」页看当前表演、排队场数和每种礼物的累计份数。「最近礼物」可查具体记录。确认漏记后，用观众昵称和本次缺少的份数手动补录，避免与「记录」中尚未处理的条目重复。</p>
+<p>在礼物演练期间，点击卡片会跳到对应礼物，点当前卡片可重播。演练结束后恢复手动模拟。</p></details>
+</section>
+<section id="chat">
+<h2>弹幕互动 · 看提示发口令</h2>
+<p>「弹幕互动」分 6 页轮播 23 种玩法，每 6 秒换一页。观众照着提示发口令就能参与。比如发 <code>圣诞快乐</code> 看雪，领熊后发 <code>我在哪</code> 找到自己的座位。</p>
+<p>每班开场准备 20 秒，上课 4 分钟，接着颁奖 9 秒、合影 4 秒、离场 4 秒。下一班会换 4 只虚拟小熊，自动开始新一轮倒计时。</p>
+<div class="winter-note"><p><strong>全场都可参与</strong>　发 <code>圣诞快乐</code> 会点亮树顶星星和彩灯，飘雪约 4.6 秒，全班每 8 秒可触发一次。发 <code>鼓掌</code> 可攒掌声，集满 8 次一起拍手。<code>点赞</code> 会冒爱心。</p>
+<p>这些互动在课前准备和上课时有效。其他个人口令需要先有自己的小熊。</p></div>
+<div class="cols">
+<article><h3>找到自己的小熊</h3>
+<p><code>我在哪</code> 显示座号。<code>一二</code> 选白熊，<code>布布</code> 选棕熊。<code>换</code> 切换角色，<code>换装</code> 换校服，<code>举手</code> 或 <code>加油</code> 让自己的小熊做动作。回座后发 <code>换装</code> 可换下校长帽和礼服。校霸换下黑西装后仍保留墨镜。</p>
+<p><code>离座</code> 只让本人离开。再次入座需要新收到的小心心。</p></article>
+<article><h3>抢答得红花</h3>
+<p>黑板出现水果谜面后，直接发水果名。每堂课通常有 4 题，每题 25 秒。首位答对的同学获得 1 朵红花，全班掌声加 1。</p>
+<p>通过巡查和获得老师表扬也能得红花。主播可在「座位」查看每位同学的红花数和淘气次数。</p></article>
+<article><h3>淘气和巡查</h3>
+<p>发 <code>薯片</code>、<code>午睡</code>、<code>火锅</code> 或 <code>纸飞机</code>，被抓才记 1 次淘气。<code>打小报告</code> 可以请老师检查正在淘气的同桌。</p>
+<p>普通巡查点名后，本人 7 秒内发 <code>坐好</code> 可得 1 朵红花。超时到讲台前站 8 秒。弹幕纸飞机可能在约 2 秒后直接被抓，可以提前坐好。棒棒糖的纸飞机一定会被抓，罚站 8 秒。天鹅之梦偷袭老师被抓后罚站 4 秒。</p></article>
+<article><h3>下课颁奖和合影</h3>
+<p>两位同桌一起午睡或吃火锅能累积默契。下课时会评出红花之星、淘气之星和默契同桌。校长纪念照和下课合影会存入游戏相册。点「设置 → 保存最近合影」可导出最近一张。下一张拍好前，记得先保存想留下的照片。</p></article>
+</div>
+<p><a href="互动速查.html" target="_blank" rel="noopener">查询全部口令、礼物与水果谜底 ↗</a></p>
+</section>
+<section id="reader">
+<h2>先试识别，再接入直播伴侣</h2>
+<p>识别仅处理你选择的单个窗口。礼物和弹幕按可见昵称对应，实际计数应与直播伴侣里的原始记录核对。</p>
+<div class="cols">
+<article><h3>检查两张头像</h3>
+<p>打开「互动识别」，保持「随小心心显示头像」开启，点 <b>样本自测</b>。结束时应有 6 条新增事件，2 只小熊、4 个小心心、1 次鼓掌。小鹿从 ×1 变为 ×3 时只新增 2 个，小满另有 1 个。</p>
+<p>检查小鹿和小满的头像是否与同一行相符。这个样本只用虚拟图片和昵称。</p>
+<p><a href="熊熊小学圣诞联欢会-头像识别.png" target="_blank" rel="noopener">查看头像识别样本 ↗</a></p></article>
+<article><h3>找不到头像时</h3>
+<p>程序从礼物行昵称左侧寻找圆形头像。点 <b>框选头像</b>，沿橙色礼物区中已识别的送礼人头像画正方形，避开昵称和相邻行。确认绿色圆圈位置正确，点「继续」，再点「开启触发」。</p>
+<p>只对当前窗口记住头像列位置。没有清晰头像时使用小熊徽章。关闭「随小心心显示头像」会清除已取头像。</p></article>
+</div>
+<details><summary>如何测试独立窗口和连击</summary>
+<ol>
+<li>先清空测试班。在浏览器用独立窗口打开<a href="互动消息联调.html" target="_blank" rel="noopener">互动消息联调</a>，保持列表空白。网页版也可以直接点「互动识别 → 联调窗口」。</li>
+<li>在游戏中选「手动框选」，点「选择互动消息窗口」，在系统选择器里选 <em>窗口</em>。沿静帧中深色列表的左上角拖到右下角，排除留白和边框，点「使用框选区域」。</li>
+<li>确保橙色区域只覆盖礼物，绿色区域只覆盖评论。测试时关闭「礼物先核对」，在预览正常刷新后点「开启触发」。</li>
+<li>在联调窗口点「播放 6 条事件」。领熊组预期新增两只小熊、4 个小心心和一次鼓掌。结束后停止识别并清空测试班。在联调窗口点「清空」再切到记录组，以相同方式重测，预期新增 4 份礼物和一次鼓掌，没有新增小熊。</li>
+</ol></details>
+<details open><summary>选择自己的互动消息窗口</summary>
+<ol class="stepList">
+<li>确认有权使用相应窗口、消息和图片，再将直播伴侣的「互动消息」弹出成独立小窗。在游戏中选择「互动小窗」并选中它。若只能使用主界面，可选「伴侣主窗」，或手动框选完整列表。</li>
+<li>调整顶部、分隔和底部，检查上下两区，不要把标题、输入框和其他界面框进去。若礼物只有图标，点「定格」，选择礼物名，点「框选图标」，紧贴昵称右侧的礼物图案画框。点「继续」后复核。</li>
+<li>建议先开 <b>礼物先核对</b>，然后点 <b>开启触发</b>。此时已有列表作为起点，只处理后续新消息。礼物需要连续两次读到一致的累计数量，连击只记新增份数。</li>
+<li>在「记录 → 待核对」对照原列表确认昵称、礼物名和新增份数，再点「补发」或「忽略」。核对过程中，弹幕照常触发。定格或调整分区后需重新开启触发。</li>
+</ol>
+</details>
+<details><summary>选不到窗口、识别变慢或数量不符</summary>
+<p>使用支持 WebGL 2、WebAssembly SIMD 和单窗口共享的桌面浏览器。若不能选窗，可试新版 Chrome、Edge 或 Mac 版。不要最小化互动列表。卡顿时把画质调到 720 × 1280，并适当放大消息文字。</p>
+<p>本机识别看不到账号 ID 和订单号。重名、表情、截断的昵称、滚动、遮挡和掉帧都可能引起漏读或错认。必要时先暂停触发，对照平台记录手动处理。</p>
+</details>
+<div class="note">暂停课堂仍会接收消息。要暂停联动请点「暂停触发」，结束窗口共享请点「停止」。本版使用本地样本联调，实际直播伴侣需要另行核对。</div>
+</section>
+<section id="go"><h2>准备开播</h2>
+<div class="cols">
+<article><h3>独立舞台和声音</h3>
+<p>网页版点「独立舞台窗口」，保留控制页和舞台。弹窗被阻止时可双击画面进入纯净舞台，再双击或按 Esc 返回。Mac 版启动后会打开两个窗口。</p>
+<p>在直播伴侣用「窗口采集」只选「熊熊小学圣诞联欢会 · 舞台」，裁掉浏览器边框，检查 9∶16 构图。默认 1080 × 1920。游戏不会自行打开摄像头。需要叠加人像时，在「设置」开启「为真人镜头留位」，再把直播伴侣的人像画面放到预留位置。</p>
+<p>圣诞帽和老师对话字幕默认打开。圣诞音效和轻音乐默认关闭，按需单独开启并检查推流音量。</p></article>
+<article><h3>Mac 本机版</h3>
+<p>需要 macOS 14 或更高版本，支持 Apple 芯片和 Intel。解压 <a href="熊熊小学圣诞联欢会-Mac.zip" download>Mac 版</a>，保持应用与「启动熊熊小学圣诞联欢会.command」在同一文件夹。使用启动脚本时保留终端窗口。</p>
+<p>按 ⌘1 显示舞台，⌘2 显示控制台，⌘0 归位，⌘K 停止识别，⌘Q 退出。应用为本地签名，未经 Apple 公证。若系统拒绝启动，可改用离线网页。</p></article>
+</div>
+<details open><summary>授权和画面隐私</summary>
+<p>公开播出前请确认素材、平台和消息处理授权。本机游戏没有平台登录、开播、计费或订单校验功能。仅在得到授权后读取窗口和展示昵称、头像。</p>
+<p>游戏不读取窗口声音，画面在本机处理。开启「隐藏小熊名牌」可隐藏座位昵称和头像，颁奖、合影和互动消息中仍可能显示昵称。保存或分享舞台截图和合影前请检查画面。Mac 版会保存手工标定的礼物图标颜色样本，可点「清除图标样本」。</p></details>
+</section>
+<footer>熊熊小学圣诞联欢会 1.6.3　·　<a href="熊熊小学圣诞联欢会-源码.zip" download>源码与测试</a>　·　<a href="#start">回到试播</a><p>本手册的演练视频、图片和配套文件使用相对路径。移动时请保持文件名和文件夹结构。</p></footer>
+</main>
+<script>
+const tour=document.getElementById('tour')
+const statusLine=document.getElementById('playing')
+const jumps=[...document.querySelectorAll('[data-time]')]
+function selectScene(){
+  let t=tour.currentTime
+  let hit=0
+  jumps.forEach((b,i)=>{if(t>=Number(b.dataset.time)-.01)hit=i})
+  jumps.forEach((b,i)=>b.closest('tr').classList.toggle('now',i===hit))
+  const row=jumps[hit].closest('tr')
+  const label=(hit+1)+' / '+jumps.length+'　'+row.querySelector('th').textContent+'　·　'+row.querySelector('strong').textContent
+  if(statusLine.textContent!==label)statusLine.textContent=label
+}
+tour.addEventListener('timeupdate',selectScene)
+tour.addEventListener('play',selectScene)
+tour.addEventListener('error',()=>{statusLine.textContent='视频未加载。请把手册和视频放在同一个文件夹中，或使用下方链接单独播放。'})
+for(const b of jumps)b.addEventListener('click',()=>{
+  const t=Number(b.dataset.time)
+  if(tour.readyState>=1)tour.currentTime=t
+  else tour.addEventListener('loadedmetadata',()=>{tour.currentTime=t},{once:true})
+  if(matchMedia('(max-width:760px)').matches)tour.scrollIntoView({block:'center'})
+  tour.play().catch(()=>{statusLine.textContent='请点击视频播放按钮，或检查文件位置。'})
+})
+
+// This local reference diagram does not receive live or personal data.
+const room=document.getElementById('room'),places=[]
+const number=i=>String(i+1).padStart(2,'0')
+function selectSeat(i){
+  const buddy=i^1
+  places.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));b.classList.toggle('mate',buddy===j)})
+  document.getElementById('deskLine').textContent=number(i)+' 号　·　第 '+(Math.floor(i%8/2)+1)+' 组，从后往前第 '+(Math.floor(i/8)+1)+' 排'
+  document.getElementById('mate').textContent=number(buddy)+' 号'
+  document.getElementById('seatCmd').textContent='换位 '+(i+1)+'号'
+}
+for(let j=0;j<28;j++){
+  const desk=document.createElement('div')
+  desk.className='seatbox';room.append(desk)
+  for(let i=2*j;i<2*j+2;i++){
+    const b=document.createElement('button')
+    b.type='button';b.textContent=number(i);b.setAttribute('aria-label','查询 '+(i+1)+' 号座位')
+    b.addEventListener('click',()=>selectSeat(i));places.push(b);desk.append(b)
+  }
+}
+selectSeat(55)
+</script>
+</body></html>
