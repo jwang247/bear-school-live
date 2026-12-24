@@ -139,7 +139,7 @@ test('墨镜在开演时才穿戴，14 秒后保留，变身换座不摘，换�
   g.tick(13.99);assert.equal(g.giftFx.kind,'glasses')
   g.tick(.01);assert.equal(g.giftFx,null);assert.deepEqual(gear(a),[true,true])
   const oldLook=a.look,oldSuit=a.suit
-  assert.ok(g.handle({name:a.name,text:'换'}));assert.notEqual(a.look,oldLook)
+  assert.ok(g.handle({name:a.name,text:'换颜色'}));assert.notEqual(a.look,oldLook)
   assert.ok(g.swap(a,b.seat));g.tick(2)
   assert.equal(g.spots[1],a);assert.ok(g.atSeat(a))
   assert.deepEqual(gear(a),[true,true]);assert.deepEqual(gear(b),[false,false])
@@ -175,7 +175,7 @@ test('天鹅之梦第 7.6 秒只抓一次，第 8.9 至 12.9 秒原地标记罚�
   const status=()=>g.snapshot().people[p.seat][6]
   assert.equal(scene.kind,'swan');assert.equal(scene.duration,15)
   assert.equal(g.snapshot().playingGift,'偷袭老师')
-  assert.ok(!g.swap(p,p.seat+1));assert.ok(!g.handle({name:p.name,text:'纸飞机'}))
+  assert.ok(!g.swap(p,p.seat+1));assert.ok(!g.trouble(p,'plane'))
   at(7.59);assert.equal(p.mischief,0);assert.ok(!scene.cued&&!events.includes('caught'))
   at(7.6);assert.equal(p.mischief,1);assert.ok(scene.cued&&events.includes('caught'))
   assert.ok(Math.abs(p.mischiefAt-scene.at-7.6)<1e-6)
@@ -225,7 +225,7 @@ test('校长与校霸开演时才互换，变身和换座保留身份，换装�
   g.gift(a.name,'墨镜');g.gift(a.name,'热气球')
   g.tick(13.99);assert.deepEqual(gear(a),[true,true,false])
   g.tick(.01);assert.deepEqual(gear(a),[true,false,true])
-  g.tick(20);assert.ok(g.handle({name:a.name,text:'换'}))
+  g.tick(20);assert.ok(g.handle({name:a.name,text:'换颜色'}))
   assert.ok(g.swap(a,b.seat));g.tick(2)
   assert.deepEqual(gear(a),[true,false,true]);assert.deepEqual(gear(b),[false,false,false])
   assert.ok(g.handle({name:a.name,text:'换装'}));assert.deepEqual(gear(a),[true,false,false])
@@ -261,7 +261,7 @@ test('棒棒糖飞行 2.1 秒后必被抓，全部 56 席走到前排后罚站�
     g.age=0
     g.gift(p.name,'棒棒糖',3)
     assert.ok(!g.handle({name:p.name,text:'坐好'}))
-    assert.ok(!g.handle({name:p.name,text:'纸飞机'}))
+    assert.ok(!g.trouble(p,'plane'))
     assert.ok(!g.startCheck(p))
     g.tick(2.05);assert.equal(p.mischief,0);assert.equal(p.penalty,null)
     g.tick(.05);assert.equal(p.mischief,1);assert.equal(p.penalty.kind,'plane')
@@ -292,7 +292,7 @@ test('礼物等待既有检查和罚站，结束后不串人，不触发两份�
 test('讲台前的四种表演等中间罚站位置腾空才开演，不移动旁边罚站的同学或老师',()=>{
   for(const [gift,kind] of frontGifts){
     const g=room(SEATS),center=g.spots[51],side=g.spots[55],lead=g.spots[0]
-    for(const p of [center,side])assert.ok(g.handle({name:p.name,text:'纸飞机'}))
+    for(const p of [center,side])assert.ok(g.trouble(p,'plane'))
     g.tick(2.2)
     assert.equal(center.penalty.x,450)
     assert.equal(center.penalty.end,0)
@@ -322,7 +322,7 @@ test('讲台前的四种表演不挪动老师，另有纸飞机时三名罚站�
     g.tick(.5)
     assert.deepEqual([g.teacher.x,g.guide.x],[313,587])
     assert.ok(!g.teacher.path.length&&!g.guide.path.length)
-    const plane=p=>assert.ok(g.handle({name:p.name,text:'纸飞机'}))
+    const plane=p=>assert.ok(g.trouble(p,'plane'))
     plane(others[0]);g.tick(3.6)
     assert.equal(others[0].x,573);assert.equal(g.guide.x,693)
     const end=others[0].penalty.end

@@ -12,6 +12,14 @@ import WebKit
         let studio=Studio()
         studio.offscreen=true
         let params=CommandLine.arguments
+        let audition=params.dropFirst().first=="host"
+        if audition {
+            // Explicitly opt in to a muted integration test of the existing stock voices.
+            let env=ProcessInfo.processInfo.environment
+            let root=env["BEAR_RUN_HOME"] ?? FileManager.default.homeDirectoryForCurrentUser.path+"/Desktop/bear-run-live"
+            guard !FileManager.default.fileExists(atPath:root+"/.mac-runtime/presenter-profile"),
+                  env["DEEPSEEK_API_KEY"]=="disabled-test-credential" else{fail("Requires stock voices and a dummy environment credential")}
+        }
         if params.count==1{
             // A synthetic landscape window containing the list away from the centre.
             let list=LocalOCR.fixture(10),w=2048,h=2048
@@ -41,6 +49,53 @@ import WebKit
                 }catch{fail("frame \(i) · \((error as NSError).userInfo)")}
             }
         }
+        func hostTest(_ s:Studio){
+            // Reuse the real app message handlers while both windows stay hidden.
+            s.offscreen=false
+            for window:NSWindow in [s.screen,s.control]{
+                window.alphaValue=0;window.ignoresMouseEvents=true;window.orderBack(nil)
+            }
+            var prev=""
+            func status(){
+                if let snap=s.lastState?["state"] as? Message,let h=snap["host"] as? Message{
+                    let role=(h["line"] as? Message)?["role"] as? String ?? "-"
+                    let line="\(h["played"] ?? 0) started · \(role) · preparing \(h["preparing"] ?? "-") · \(h["msg"] ?? "")"
+                    if line != prev {note(line);prev=line}
+                }
+                DispatchQueue.main.asyncAfter(deadline:.now()+0.35){status()}
+            }
+            status()
+            s.toStage(["type":"host","key":"volume","value":0])
+            let verify="""
+              const wait=ms=>new Promise(r=>setTimeout(r,ms)),get=id=>document.getElementById(id)
+              await wait(600)
+              get('hostEnable').click()
+              for(let i=0;i<60 && get('hostBody').hidden;i++)await wait(80)
+              if(get('hostVolume').value!=='0')throw Error('level')
+              get('hostPreview').click()
+              const heard=new Set()
+              for(let i=0;i<320;i++){
+                await wait(100)
+                if(!get('hostError').hidden)throw Error(get('hostError').textContent)
+                if(get('hostTone0').textContent==='个人声线')throw Error('stock voices only')
+                const role=document.querySelector('#hostCast .talking b')
+                if(role)heard.add(role.textContent)
+                if(heard.size===3)break
+              }
+              if(heard.size!==3 || get('hostTone0').textContent!=='通用示范音')throw Error([...heard].join(',')+' '+get('hostLine').textContent)
+              get('hostTake').click()
+              await wait(500)
+              if(get('hostStatus').textContent!=='真人主持'||document.querySelector('#hostCast .talking'))throw Error('takeover')
+              get('hostEnable').click()
+              await wait(400)
+              if(!get('hostBody').hidden)throw Error('switch')
+              return [...heard].join(' / ')
+            """
+            s.desk.callAsyncJavaScript(verify,arguments:[:],in:nil,in:.page){ result in
+                do {let roles=try result.get();note("PASS muted playback \(String(describing:roles)), takeover and stop");exit(0)}
+                catch{fail("host \((error as NSError).userInfo)")}
+            }
+        }
         studio.bench={s,p in
             guard let type=p["type"] as? String else{return}
             switch type{
@@ -48,7 +103,8 @@ import WebKit
                 ready+=1;note("Ready \(ready)")
                 if ready==2{
                     DispatchQueue.main.async{
-                        if params.count==6,params[1]=="render"{
+                        if audition {hostTest(s)}
+                        else if params.count==6,params[1]=="render"{
                             export(0,Int(params[2])!,Int(params[3])!,params[4],Double(params[5])!)
                         }else{
                             s.toControl(["type":"probe"])
@@ -72,7 +128,7 @@ import WebKit
             default:break
             }
         }
-        DispatchQueue.main.asyncAfter(deadline:.now()+(params.count>1 ? 1200:40)){fail("timeout")}
+        DispatchQueue.main.asyncAfter(deadline:.now()+(audition ? 50:params.count>1 ? 1200:40)){fail("timeout")}
         app.delegate=studio
         app.run()
     }

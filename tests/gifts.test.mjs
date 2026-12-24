@@ -8,7 +8,8 @@ import {room} from './classroom.mjs'
 const prices={'小心心':1,'抖音':1,'啤酒':2,'玫瑰':1,'棒棒糖':9,'鲜花':10,'加油鸭':15,'爱你呦':52,'天鹅之梦':50,'送你花花':49,'墨镜':99,'热气球':520}
 const effects={'小心心':'领取昵称小熊','抖音':'课桌蹦迪','啤酒':'吹泡泡','玫瑰':'偷偷送花','棒棒糖':'纸飞机罚站','鲜花':'班主任表扬',
   '加油鸭':'嘉豪打篮球','爱你呦':'同桌情书','天鹅之梦':'偷袭老师','送你花花':'圣诞雪球大战','墨镜':'校霸驾到','热气球':'校长驾到'}
-const removed=['入座','1','上课','入园','加入','入班','报到','报道','预约','留座','拍拍同桌','拍同桌','说悄悄话','悄悄话','击掌','取消邀请','一二加油','布布加油','给一二加油','给布布加油','我是哪队','哪队领先','参加','加入活动','上车','起飞','点名 同学1','敬礼']
+const removed=['入座','1','上课','入园','加入','入班','报到','报道','预约','留座','拍拍同桌','拍同桌','说悄悄话','悄悄话','击掌','取消邀请','一二加油','布布加油','给一二加油','给布布加油','我是哪队','哪队领先','参加','加入活动','上车','起飞','点名 同学1','敬礼',
+  '举手','到','加油','跳','纸飞机','飞纸飞机','扔纸飞机','捣蛋','打小报告','告状','一二','布布','离座','下课','离开']
 
 test('只保留指定十二种与指定钻数，不给心心起模糊别名',()=>{
   assert.deepEqual(Object.fromEntries(GIFTS.map(a=>[a[0],a[4]])),prices)
@@ -38,14 +39,20 @@ test('原礼物和旧别名只进入核对，弹幕无法冒充热气球和天�
   assert.equal(g.giftFx,null);assert.equal(g.giftTotal,1)
 })
 test('被删内容不从弹幕、老事件、控场或模糊后缀恢复',()=>{
-  const g=room(4)
+  const g=room(4),p=g.spots[1]
+  // A report used to trigger a check only when the sender's neighbour was misbehaving.
+  assert.ok(g.trouble(g.spots[0],'chips'))
+  const before=structuredClone(p)
   for(const word of removed){
     assert.equal(parseCommand(word),null,word)
+    assert.equal(parseCommand('#'+word+'！'),null,word)
     assert.equal(parseRow('同学1：'+word,'chat'),null,word)
     assert.equal(g.handle({type:'chat',text:word,name:'同学1'}),false,word)
   }
   for(const raw of ['同学1布布加油','同学1一二加油','同学1 给一二加油'])assert.equal(parseRow(raw),null)
-  for(const type of ['join','reserve','pat','whisper','cancel','whiteVote','brownVote','participate','teamQuery','teamScore'])assert.equal(g.handle({type,name:'同学1'}),false)
+  for(const type of ['join','reserve','pat','whisper','cancel','whiteVote','brownVote','participate','teamQuery','teamScore',
+    'raise','cheer','plane','report','whiteBear','brownBear','leave'])assert.equal(g.handle({type,name:p.name}),false,type)
+  assert.equal(g.check,null);assert.equal(g.spots[1],p);assert.deepEqual(p,before)
   assert.equal(g.count,4);assert.equal(g.next.size,0);assert.equal(g.topPair(),null)
   assert.equal('votes' in g.snapshot(),false);assert.ok(g.list().every(p=>!('team' in p)))
 })

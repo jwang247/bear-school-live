@@ -12,7 +12,7 @@ const require=createRequire(import.meta.url)
 const {createCanvas,loadImage}=require(path.resolve(fs.existsSync('node_modules/@napi-rs/canvas')?'node_modules':'../deps/node_modules','@napi-rs/canvas'))
 const Tess=require(path.resolve(ocrDir,'tesseract.js-core/tesseract-core-simd-lstm.wasm.js'))
 const groups=[]
-const replies=['圣诞快乐','鼓掌','换座','举手','同意','拒绝','坐好','换装','午睡','薯片','火锅','纸飞机']
+const replies=['圣诞快乐','鼓掌','换座','点赞','同意','拒绝','坐好','换装','午睡','薯片','火锅','我在哪']
 for(let i=0;i<GIFTS.length;i+=4)groups.push([GIFTS.slice(i,i+4).map(g=>g[0]),replies.slice(i,i+4)])
 const lines=execFileSync('dist/read-test',['--catalogue',JSON.stringify(groups)],{encoding:'utf8'}).trim().split('\n').map(l=>JSON.parse(l))
 const reader=createRecognizer(await Tess({printErr(){}}),languageData())

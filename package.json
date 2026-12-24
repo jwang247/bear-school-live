@@ -1,6 +1,6 @@
 {
   "name": "bear-school-winter",
-  "version": "1.6.3",
+  "version": "1.9.2",
   "private": true,
   "type": "module",
   "description": "熊熊小学圣诞联欢会 · 竖屏弹幕互动游戏与本地窗口识别",
@@ -12,8 +12,10 @@
     "test:browser": "npm run test:vision && node tests/web-ocr.mjs",
     "build": "node build/pack.mjs",
     "guide": "node build/guide.mjs",
+    "titles": "node build/title-gallery.mjs",
     "web": "node build/portable.mjs && node build/rehearsal.mjs",
     "test:portable": "npm run web && swiftc -parse-as-library tests/Portable.swift -o dist/PortableBench && dist/PortableBench",
+    "test:thanks": "node build/thanks.mjs && swiftc -parse-as-library dist/ThanksLines.swift native/PublicThanks.swift native/ThanksBridge.swift tests/ThanksBridgeTests.swift -o dist/ThanksCheck && dist/ThanksCheck",
     "test:mac": "bash build/bench.sh",
     "test:bundle": "npm run mac && dist/启动熊熊小学圣诞联欢会.command --self-test",
     "mac": "bash build/app.sh"

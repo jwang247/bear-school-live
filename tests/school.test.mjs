@@ -5,16 +5,17 @@ import {showcase} from '../src/showcase.mjs'
 
 const chat=(g,name,text)=>g.handle({type:'chat',name,text})
 
-test('空教室等第一位同学，收到小心心后再走 20 秒预备铃，支持指定双熊和自由切换',()=>{
+test('收到小心心后开始 20 秒预备铃，发「换颜色」可切换双熊，单字「换」和角色名无效',()=>{
   const g=new SchoolClass({demo:false})
   g.tick(310)
   assert.ok(g.standby);assert.equal(g.route,1);assert.equal(g.remaining,20)
   assert.equal(chat(g,'果果','坐好'),false)
   assert.equal(chat(g,'果果','坐下'),false);assert.ok(g.gift('果果','小心心'))
-  assert.ok(chat(g,'果果','一二'))
-  assert.equal(g.match('果果').look,0)
-  g.tick(2);assert.ok(chat(g,'果果','布布'));assert.equal(g.match('果果').look,1)
-  g.tick(2);assert.ok(chat(g,'果果','换'));assert.equal(g.match('果果').look,0)
+  const p=g.match('果果'),initial=p.look
+  for(const name of ['换','一二','布布'])assert.equal(chat(g,'果果',name),false)
+  assert.equal(p.look,initial)
+  g.tick(2);assert.ok(chat(g,'果果','换颜色'));assert.equal(p.look,1-initial)
+  g.tick(2);assert.ok(chat(g,'果果','换颜色'));assert.equal(p.look,initial)
   g.tick(15.95);assert.equal(g.phase,'board')
   g.tick(.1);assert.equal(g.phase,'lesson');assert.equal(g.count,1)
 })
@@ -43,7 +44,9 @@ test('集体入场按门口错开，换座不插队，56 人都能在预备铃�
 test('最后一只小熊离座后回到待机，不会自动续座',()=>{
   const g=new SchoolClass()
   g.gift('夏天','小心心',5)
-  assert.ok(chat(g,'夏天','离座'))
+  assert.equal(chat(g,'夏天','离座'),false)
+  assert.equal(g.count,1)
+  g.leave(g.match('夏天'))
   assert.ok(g.standby)
   g.tick(60);assert.equal(g.count,0);assert.equal(g.route,1);assert.equal(g.giftTotal,5)
   assert.equal(chat(g,'夏天','入座'),false)
@@ -58,15 +61,17 @@ test('连击不播放旧效果且不重复欢迎',()=>{
   assert.equal(ev.filter(e=>e.type==='join').length,1)
   assert.equal(ev.filter(e=>['reward','gift','show'].includes(e.type)).length,0)
 })
-test('一分钟试播与实际课堂共用输入，按时完成抢答、检查、交换、罚站、颁奖、合影、下一班',()=>{
+test('一分钟试播与实际课堂共用输入，按时完成抢答、点赞、巡查、交换、偷吃、颁奖、合影、下一班',()=>{
   const g=new SchoolClass({demo:true}),advance=showcase(g)
   const at=t=>{while(g.time+.1<t-1e-6)advance(.1);advance(t-g.time)}
   at(2.4);assert.equal(g.quiz.winner,'小北')
+  const pupil=g.match('远山'),likes=pupil.likes
+  at(5.3);assert.equal(pupil.likes,likes+1)
   at(9.7);assert.equal(g.check.id,'阿福')
   at(11.8);assert.equal(g.check,null);assert.ok(g.match('阿福').stars>0)
   at(14.5);assert.equal(g.invitations.size,1)
   at(16);assert.equal(g.spots[6].name,'栗子');assert.equal(g.invitations.size,0)
-  at(26);assert.ok(g.match('远山').penalty)
+  at(26);assert.equal(pupil.trouble.kind,'chips');assert.equal(pupil.penalty,null)
   at(34);assert.ok(g.ovations>0);assert.ok(g.match('桃酥'));assert.equal(g.count,56)
   at(43);assert.equal(g.phase,'award');assert.ok(g.honors.best&&g.honors.naughty&&g.honors.pair)
   at(52);assert.equal(g.phase,'photo');assert.equal('votes' in g.honors,false)

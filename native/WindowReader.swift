@@ -8,6 +8,19 @@ import VideoToolbox
 // No accessibility permissions, network interfaces, audio or keyboard monitoring.
 final class WindowReader: NSObject, SCContentSharingPickerObserver, SCStreamDelegate, SCStreamOutput {
     var output: ((Message)->Void)?
+    var onSource: ((ThanksBridge.Source?) -> Void)?
+    // The normal OCR reader remains usable even if the picker cannot identify
+    // the window. Only bind thanks to the actual window the user selected.
+    private func selectedStudio(_ filter:SCContentFilter) -> ThanksBridge.Source? {
+        // The public includedWindows property is absent from older SDKs.
+        guard filter.responds(to:NSSelectorFromString("includedWindows")),
+              let windows=filter.value(forKey:"includedWindows") as? [SCWindow],
+              windows.count==1, let win=windows.first, let owner=win.owningApplication,
+              owner.bundleIdentifier=="com.bytedance.webcastmate.mac",
+              let app=NSRunningApplication(processIdentifier:owner.processID),
+              app.bundleIdentifier==owner.bundleIdentifier,let launch=app.launchDate else{return nil}
+        return .init(pid:owner.processID,number:win.windowID,launch:Int64(launch.timeIntervalSince1970*1000))
+    }
     private let picker=SCContentSharingPicker.shared
     private var active:SCStream?
     private let worker=DispatchQueue(label:"studio.bearschool.read",qos:.userInitiated)
@@ -18,6 +31,7 @@ final class WindowReader: NSObject, SCContentSharingPickerObserver, SCStreamDele
     // Buffers below are confined to worker.
     private var readerID:ObjectIdentifier?
     private var latest:CGImage?
+    private var capturedAt=0.0
     private var lastPacket:Message?
     private var noImage=0
     private var pendingCrop=false
@@ -31,6 +45,7 @@ final class WindowReader: NSObject, SCContentSharingPickerObserver, SCStreamDele
     }
     deinit {picker.remove(self)}
     func stop(){
+        onSource?(nil)
         session += 1;selecting=false
         if let s=active{
             active=nil
@@ -79,6 +94,7 @@ final class WindowReader: NSObject, SCContentSharingPickerObserver, SCStreamDele
         let f=filter.contentRect,scale=CGFloat(filter.pointPixelScale)
         guard f.width>115,f.height>180 else{failed("所选窗口太小，请放大互动消息窗口再试。");return}
         let manual=layout=="manual"
+        let selected=selectedStudio(filter)
         let isWide=layout=="wide" || (layout=="auto" && f.width/f.height>1.20)
         let region=isWide ? CGRect(x:0.7735,y:0.4444,width:0.211,height:0.53) : CGRect(x:0,y:0,width:1,height:1)
         // On the wide layout only extract the lower-right interaction panel. On the
@@ -103,6 +119,7 @@ final class WindowReader: NSObject, SCContentSharingPickerObserver, SCStreamDele
         s.startCapture{[weak self] err in DispatchQueue.main.async{
             guard let self=self,self.session==id else{return}
             if let err=err{self.failed("无法开启窗口预览。"+err.localizedDescription);return}
+            self.onSource?(selected)
             self.output?(["type":"capture","kind":manual ? "manual":isWide ? "wide":"pop","label":manual ? "等待框选":isWide ? "主窗口右下角":"互动小窗"])
             let t=DispatchSource.makeTimerSource(queue:self.worker)
             t.setEventHandler{[weak self] in self?.process(id)}
@@ -133,6 +150,7 @@ final class WindowReader: NSObject, SCContentSharingPickerObserver, SCStreamDele
         autoreleasepool {
             var frame:CGImage?
             guard VTCreateCGImageFromCVPixelBuffer(pix,options:nil,imageOut:&frame)==noErr,let cg=frame else{return}
+            capturedAt=ProcessInfo.processInfo.systemUptime
             latest=pendingCrop ? cg:Self.cropFrame(cg,area)
         }
     }
@@ -182,6 +200,7 @@ final class WindowReader: NSObject, SCContentSharingPickerObserver, SCStreamDele
             latest=nil;noImage=0
             do{
                 var packet=try autoreleasepool{try LocalOCR.packet(frame)}
+                packet["capturedAt"]=capturedAt
                 publish(packet,id);packet.removeValue(forKey:"jpeg");lastPacket=packet;faults=0
             }catch{
                 faults+=1

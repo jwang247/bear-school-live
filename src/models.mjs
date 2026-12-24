@@ -355,7 +355,7 @@ export function animateActor(a,p,g,t){
     tilt=pose==='wiggle'?.16*sin(t*5)*mix:.057*b
     if(pose==='nod')pitch=.16*mix*(1+sin(dt*5))
     if(pose==='sniff'){pitch=.15*mix*cos(dt*8);tilt+=.16*mix*partner}
-    if(big&&g.dialog&&p===(g.dialog.who==='一二'?g.teacher:g.guide)){pitch+=.07*sin(t*10);yaw*=.72}
+    if(big&&(g.speaker??g.dialog?.who)===(p===g.teacher?'一二':'布布')){pitch+=.07*sin(t*10);yaw*=.72}
     if(p.penalty){pitch=.32;tilt=.11}
     if(pose==='write'){pitch=.33*mix;tilt+=.1}
     if(snack)pitch=.22+.09*sin(t*9)
@@ -373,7 +373,7 @@ export function animateActor(a,p,g,t){
   head.rotation.set(-.634+pitch+nap*1.1+(walking?.055*cos(t*14):0),yaw,tilt+(nap?.13*partner:0))
   hat.rotation.z=hat.userData.lean+.032*sway+(walking?.045*step:0)
   hat.userData.puff.rotation.z=.115*sway+(walking?.35*step:0)
-  const speaking=big&&g.dialog&&p===(g.dialog.who==='一二'?g.teacher:g.guide)
+  const speaking=big&&(g.speaker??g.dialog?.who)===(p===g.teacher?'一二':'布布')
   a.talk.visible=!!((speaking&&sin(t*18)>.12||snack&&sin(t*7)>.38||pose==='happy'&&cos(t*5)>.1)&&g.phase!=='photo')
   a.smile.visible=!a.talk.visible
   let blink=nap>.32||((t+.8*seed)%4.18<.156&&g.phase!=='photo')||pose==='cheer'&&!big&&seed%3===0

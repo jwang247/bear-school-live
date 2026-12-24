@@ -4,7 +4,11 @@ import {avatarColumn,locateAvatar,encodeAvatar} from './avatar.mjs'
 import {classroomIcon} from './paint.mjs'
 import {rectangle,validCrop} from './crop.mjs'
 import {WatchList,readPanel,templateFrom,findIcon} from './reader.mjs'
-function markup(){
+import {question} from './host.mjs'
+import {hostPanel,bindHost} from './host-panel.mjs'
+import {thanksPanel,bindThanks} from './public-thanks.mjs'
+import {titleStyles,DEFAULT_TITLE_STYLE} from './title-styles.mjs'
+function markup(standalone){
   return `<div class="deskMain">
     <header class="topbar">
       <div class="badge" aria-hidden="true">
@@ -17,7 +21,7 @@ function markup(){
         </svg>
       </div>
       <div class="brand" aria-label="熊熊小学圣诞联欢会 主播控制台"><b>熊熊小学<span>圣诞联欢会</span></b><small>主播控制台</small></div>
-      <div class="grow"></div><span id="mode" class="mode">本地演练</span>
+      <div class="grow"></div><button hidden id="thanksQuickStop">停致谢</button><span id="mode" class="mode">本地演练</span>
       <button data-a="stage" class="plain" id="openStage">显示舞台</button>
     </header>
     <div class="status"><div><i id="activity"></i><strong id="phase">载入中</strong><b class="clock" id="timer">04:00</b></div>
@@ -41,6 +45,7 @@ function markup(){
         <div class="row" id="secondLine"><button data-a="reel" id="reel" class="grow">一分钟演练</button><button data-a="tour" id="tour" class="grow">礼物演练</button><button data-a="second" class="grow" id="second" hidden>独立舞台窗口</button></div>
         <div class="row compact"><button data-a="quiz">出题</button><button data-a="check">巡查</button><button data-a="celebrate">全班鼓掌</button><select id="speed" title="课堂速度" aria-label="课堂速度"><option value="0.5">0.5 倍</option><option value="1" selected>正常速度</option><option value="2">2 倍</option><option value="4">4 倍</option><option value="8">8 倍</option></select></div>
       </div>
+      ${hostPanel(standalone)}
       <div class="card">
         <div class="sub"><strong>手动互动</strong><small>送小心心领熊 · 点座位可选人</small></div>
         <div class="row"><input id="nickname" placeholder="观众昵称" aria-label="观众昵称" maxlength="28" value="小同学" autocomplete="off"><input id="cmd" class="grow" placeholder="弹幕指令" aria-label="弹幕指令" value="圣诞快乐" autocomplete="off"><button data-a="chat" class="primary">触发</button></div>
@@ -75,6 +80,7 @@ function markup(){
         <label class="pref"><span>随小心心显示头像<small>只取同一行昵称左侧的小图。没有清晰头像时显示小熊徽章，关闭会清除已取头像。</small></span><input type="checkbox" id="withAvatars" checked></label>
         <div class="callout" id="conditions">仅在获得平台及相关授权的场景使用。画面在本机处理，不上传。直播前先核对识别结果。</div>
       </div>
+      ${thanksPanel(standalone)}
       <div class="card" id="cropPanel" hidden>
         <div class="sub"><strong>框出完整的互动列表</strong><small id="cropSize">拖动鼠标画框</small></div>
         <p>从礼物区的左上角拖到评论区的右下角。可以重复框选，只保留最后一个框。</p>
@@ -121,10 +127,21 @@ function markup(){
     </section>
     <section class="panel" id="prefs" hidden>
       <div class="card"><div class="sub"><strong>舞台与声音</strong><small>9 ∶ 16 竖屏</small></div>
-        <label class="pref"><span>舞台画质</span><select id="quality" aria-label="舞台画质"><option value="1.2">1080 × 1920</option><option value="0.8">720 × 1280</option></select></label>
+        <div class="stageDisplay">
+          <label for="quality">舞台画质<select id="quality" aria-label="舞台画质"><option value="1.2">1080 × 1920</option><option value="0.8">720 × 1280</option></select></label>
+          <div class="titlePicker">
+            <label for="titleStyle">标题样式</label>
+            <div class="titleSteps">
+              <button id="prevTitleStyle" type="button" title="上一个标题样式" aria-label="上一个标题样式"></button>
+              <select id="titleStyle"></select>
+              <button id="nextTitleStyle" type="button" title="下一个标题样式" aria-label="下一个标题样式"></button>
+            </div>
+          </div>
+        </div>
         <label class="pref"><span>老师面向学生<small>平时面向教室，讲话和颁奖时转向观众</small></span><input type="checkbox" data-key="teach"></label>
         <label class="pref"><span>全员圣诞帽<small>老师和学生一起戴上圣诞帽</small></span><input type="checkbox" data-key="caps"></label>
-        <label class="pref"><span>为真人镜头留位<small>在弹幕区右侧预留镜头，礼物表保持完整</small></span><input type="checkbox" data-key="liveSlot"></label>
+        <label class="pref"><span>直播角标<small>正式课堂显示直播提示，录制素材时可关闭</small></span><input type="checkbox" data-key="liveNotice"></label>
+        <label class="pref"><span>为真人镜头留位<small>镜头放在右下角，黑板下沿始终展示礼物</small></span><input type="checkbox" data-key="liveSlot"></label>
         <label class="pref"><span>隐藏小熊名牌<small>隐藏头像和座位昵称，颁奖及事件仍可能显示昵称</small></span><input type="checkbox" data-key="anonymous"></label>
         <label class="pref"><span>圣诞音效<small>铃铛、掌声和合影快门</small></span><input data-key="fx" type="checkbox"></label>
         <label class="pref"><span>圣诞轻音乐<small>钢琴和雪橇铃，循环播放</small></span><input data-key="music" type="checkbox"></label>
@@ -132,7 +149,7 @@ function markup(){
         <div class="row"><button data-a="save" class="grow">保存舞台截图</button><button data-a="last" class="grow" id="last" disabled>保存最近合影</button></div>
       </div>
       <div class="card"><div class="sub"><strong>开播准备</strong></div>
-        <ol><li>每班 4 只虚拟小熊入座即开始倒计时。若在演练，先点「结束演练 · 开新班」。</li><li>在直播伴侣用窗口采集选「熊熊小学圣诞联欢会 · 舞台」，不要选控制台。可叠加本人摄像头。</li><li>在「互动识别」选择互动消息窗口，核对上下两区，再按「开启触发」。</li><li>人工控场可直接输入观众昵称和指令。当前程序不会替你开播、发弹幕或购买礼物。</li></ol>
+        <ol><li>每班 4 只虚拟小熊入座即开始倒计时。若在演练，先点「结束演练 · 开新班」。</li><li>在直播伴侣用窗口采集选「熊熊小学圣诞联欢会 · 舞台」，不要选控制台。可叠加本人摄像头。</li><li>在「互动识别」选择互动消息窗口，核对上下两区，再按「开启触发」。</li><li>人工控场可直接输入观众昵称和指令。不会替你开播或购买礼物。Mac 版可在「互动识别」中单独开启公屏自动致谢。</li></ol>
         <p class="tiny" id="buildInfo"></p><div class="row"><button data-a="locate">窗口归位</button><button data-a="clean" class="danger">清空本场</button></div>
       </div>
     </section>
@@ -149,7 +166,7 @@ const options=(el)=>{for(let [g] of GIFTS)el.add(new Option(g,g))}
 const countVal=el=>Math.max(1,Math.min(9999,Math.floor(Number(el.value)||1)))
 const format=e=>e.name+' · '+(e.type==='chat'?e.text:e.type==='follow'?'关注':e.type==='like'?'点赞':e.gift+' ×'+e.count)
 export function createDesk(where,send,native,standalone,reader=null){
-  where.innerHTML=markup()
+  where.innerHTML=markup(standalone)
   let snap,tab='play',who='',to=null,promise=null,review=[],analytics=[],scanCount=0,armed=false,source='',frozen=false,
     thumb=null,templateMode=false,bx=null,templates={},seen=0,latest=null,hold=0,sampleMode='',column=null,regions={},sourceKind='pop',previewKey=0,picking=false
   let faces=[],lastRows=[],imageFrame=false,manualBeforeDemo='',manualReceipt=''
@@ -181,6 +198,10 @@ export function createDesk(where,send,native,standalone,reader=null){
   function target(){let a=cleanName($('nickname').value);if(!a)say('请先填观众昵称');return a}
   function chat(t,name=target()){
     if(!name)return
+    if(snap?.host?.enabled&&question(t)){
+      if(snap.host.manual||snap.host.speaking||snap.paused){say('主持暂停中，请先恢复主持和课堂');return}
+      event({name,type:'chat',text:t});return
+    }
     if(!parseCommand(t)){say('请用「圣诞快乐」「鼓掌」，有小熊后还可发「换座」');return}
     if(!snap.people.some(p=>!p[9]&&keyOf(p[0])===keyOf(name))&&!['clap','holiday','like'].includes(parseCommand(t).type)){
       say('这个昵称还没有小熊。只有收到「小心心」才会入座。');return
@@ -192,7 +213,7 @@ export function createDesk(where,send,native,standalone,reader=null){
     who='';send({type:'reset',demo,sample});tracker.reset()
     review=[];analytics=[];scanCount=0;seen=0;refreshReview()
   }
-  for(let t of ['圣诞快乐','鼓掌','我在哪','换','换装','换座','坐好','举手','同意','拒绝','薯片','午睡','火锅','纸飞机']){
+  for(let t of ['圣诞快乐','鼓掌','点赞','我在哪','薯片','午睡','火锅','坐好','换颜色','换装','换座','同意','拒绝']){
     const chip=btn(t,()=>chat(t),t==='圣诞快乐'?'chip holiday':'chip')
     if(t==='圣诞快乐'){
       chip.id='holiday'
@@ -250,15 +271,32 @@ export function createDesk(where,send,native,standalone,reader=null){
     }
     where.querySelector('[data-a="locate"]').hidden=true
   }
-  text('buildInfo','熊熊小学圣诞联欢会 1.6.3  ·  '+(standalone?(reader?.embedded?'离线网页  ·  本地中文识别':'离线浏览器预览'):'Mac 本地版  ·  图像不上传')+'  ·  运行记录仅保留在内存中。')
+  text('buildInfo','熊熊小学圣诞联欢会 1.9.2  ·  '+(standalone?(reader?.embedded?'离线网页  ·  本地中文识别':'离线浏览器预览'):'Mac 本地版  ·  图像不上传')+'  ·  运行记录仅保留在内存中。')
   $('cmd').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)chat(e.target.value)}
   $('speed').onchange=()=>send({type:'speed',value:+$('speed').value})
   $('quality').onchange=()=>send({type:'quality',value:+$('quality').value})
+  const titleStyle=$('titleStyle')
+  titleStyles.forEach((name,i)=>titleStyle.add(new Option(String(i).padStart(2,'0')+' · '+name,String(i))))
+  titleStyle.value=String(DEFAULT_TITLE_STYLE)
+  function chooseTitle(index){
+    const value=(index+titleStyles.length)%titleStyles.length
+    titleStyle.value=String(value)
+    send({type:'titleStyle',value})
+  }
+  titleStyle.onchange=()=>chooseTitle(titleStyle.selectedIndex)
+  $('prevTitleStyle').onclick=()=>chooseTitle(titleStyle.selectedIndex-1)
+  $('nextTitleStyle').onclick=()=>chooseTitle(titleStyle.selectedIndex+1)
   where.querySelectorAll('input[data-key]').forEach(el=>el.onchange=()=>{
     let k=el.dataset.key
     send({type:['fx','music'].includes(k)?'sound':'appearance',key:k,value:el.checked})
   })
+  const thanks=bindThanks({$,text,native,standalone,get:()=>({
+    snap,armed,manual:$('confirmGifts').checked,
+    source:!!source&&!sampleMode&&source!=='样本结束'&&!picking&&!frozen
+  })})
+  const renderHost=bindHost({$,text,send,ask,standalone,state:()=>snap?.host})
   function render(s){
+    renderHost(s.host,s.paused)
     // Preselect a seated pair for manual rehearsal. Never copy a demo
     // nickname or quantity back into live controls.
     if(s.demo&&!snap?.demo){
@@ -281,6 +319,7 @@ export function createDesk(where,send,native,standalone,reader=null){
       who='';$('seatQuery').value=''
     }else if(who&&!s.people.some(p=>p[0]===who))who=''
     snap=s
+    thanks.render()
     text('mode',s.demo?'演练':s.sample?'识别自测':armed?'窗口联动':'手动控场')
     $('mode').className='mode'+(s.demo||s.sample?' amber':'')
     text('phase',s.title+' · '+s.label);text('timer',s.standby?'待机':shortTime(s.seconds))
@@ -329,6 +368,7 @@ export function createDesk(where,send,native,standalone,reader=null){
     else if(tab==='log'){events('fullLog',s.log);events('readerLog',analytics.slice(0,28));text('ocrCounts','有效 '+scanCount+' 条')}
     else if(tab==='prefs'){
       val('quality',s.quality)
+      val('titleStyle',s.titleStyle??DEFAULT_TITLE_STYLE)
       where.querySelectorAll('[data-key]').forEach(e=>e.checked=!!s[e.dataset.key])
       $('last').disabled=!s.hasPic
     }
@@ -428,10 +468,11 @@ export function createDesk(where,send,native,standalone,reader=null){
               }
               // Bind to the selected student even if the host has since edited
               // either manual input. Seat controls do not read those values.
-              chat(m,name)
+              if(m==='离座')send({type:'dismiss',name,route:s.route,runNumber:s.runNumber})
+              else chat(m,name)
             }
-            for(const m of ['换座','换','换装','举手','坐好','离座']){
-              const button=btn(m==='换'?'变身':m,()=>{
+            for(const m of ['换座','换颜色','换装','坐好','离座']){
+              const button=btn(m,()=>{
                 if(m==='离座')ask('让这位同学离座？',name+' 将离开本轮，再次入座需要新的小心心。','确认离座',()=>act(m))
                 else act(m)
               },m==='离座'?'danger':'')
@@ -486,8 +527,9 @@ export function createDesk(where,send,native,standalone,reader=null){
   }
   refreshReview()
 
-  function disarm(){armed=false;tracker.reset();refreshButtons()}
+  function disarm(){if(armed&&snap?.host?.enabled)send({type:'host',key:'clear'});armed=false;tracker.reset();refreshButtons()}
   function refreshButtons(){
+    thanks.render()
     text('arm',armed?'暂停触发':snap?.demo?'清空演练并开启触发':'开启触发')
     text('receipt',armed?'已联动':'仅预览')
     $('readerDot').className=armed?'on':source?'warm':''
@@ -592,7 +634,7 @@ export function createDesk(where,send,native,standalone,reader=null){
       if(!imageFrame||!thumb||!Object.keys(templates).length)return null
       img=img||copy.getImageData(0,0,off.width,off.height)
       return findIcon(img,row,templates)
-    })
+    },snap?.host?.enabled?question:null)
     lastRows=out
     // The preview and the crop come from one captured frame, never a later live image.
     if(thumb&&imageFrame&&$('withAvatars').checked){
@@ -628,7 +670,7 @@ export function createDesk(where,send,native,standalone,reader=null){
     latest=packet
     text('sampleRate','第 '+(++seen)+' 帧 · '+packet.ms+' ms')
     let current=showRows(packet)
-    let added=tracker.observe(current,packet.t)
+    let added=tracker.observe(current,packet.t,armed&&!sampleMode&&!standalone?packet.thanksFrame:null)
     if(!armed&&!sampleMode){refreshButtons();return}
     let data=[]
     for(let r of added){
@@ -639,7 +681,7 @@ export function createDesk(where,send,native,standalone,reader=null){
         if(review.length<300){review.unshift(r);refreshReview();say('收到待核对礼物，请看「记录」')}
         else{disarm();say('待核对记录已满，已暂停联动，请先处理记录')}
       }else{
-        data.push({type:r.type,source:r.source,name:r.name,gift:r.gift,text:r.text,count:r.count,avatar:r.avatar})
+        data.push({type:r.type,source:r.source,thanksFrame:r.thanksFrame,liveQuestion:armed&&!sampleMode&&!!snap?.host?.cloud&&r.source==='chat'&&r.q>=.65,name:r.name,gift:r.gift,text:r.text,count:r.count,avatar:r.avatar})
         analytics.unshift({text:format(r),kind:'ok',clock:sampleMode?'样本':r.source==='gift'?'礼物':'评论'});analytics.length=Math.min(100,analytics.length)
         scanCount++
       }
@@ -802,6 +844,7 @@ export function createDesk(where,send,native,standalone,reader=null){
   })
   return function receive(e){
     if(e.type==='probe'&&window.SchoolProbe)startSample()
+    else if(e.type==='thanksStatus'||e.type==='thanksPreview')thanks.receive(e)
     else if(e.type==='state')render(e.state)
     else if(e.type==='toast')say(e.text,4500)
     else if(e.type==='photoReady')say('已生成班级合影，可在「设置」里保存')

@@ -16,6 +16,9 @@ final class DragLayer:NSView{
 }
 final class Studio:NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate, NSWindowDelegate {
     let reader=WindowReader()
+    private var presenter:PresenterBridge?
+    private lazy var thanks=ThanksBridge{ [weak self] status in self?.toControl(status) }
+    private var thanksTimer:Timer?
     var stage:WKWebView!,desk:WKWebView!
     var screen:StageWindow!,control:NSWindow!
     var isScreenReady=false,isControlReady=false
@@ -51,13 +54,21 @@ final class Studio:NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
         control.contentMinSize=NSSize(width:430,height:512)
         control.delegate=self
         desk=web("desk",frame:control.contentView!.bounds);control.contentView=desk
-        reader.output={[weak self] packet in self?.toControl(packet)}
+        reader.onSource={[weak self] panel in self?.thanks.bind(panel)}
+        reader.output={[weak self] packet in
+            guard let self=self else{return}
+            self.toControl(packet["type"] as? String=="panel" ? self.thanks.frame(packet) : packet)
+        }
+        if !offscreen {
+            thanksTimer=Timer.scheduledTimer(withTimeInterval:1,repeats:true){[weak self] _ in self?.thanks.check()}
+        }
         if !offscreen{arrange()}
         stage.loadHTMLString(html,baseURL:nil);desk.loadHTMLString(html,baseURL:nil)
         if !offscreen{screen.orderFront(nil);control.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)}
         activity=ProcessInfo.processInfo.beginActivity(options:[.userInitiatedAllowingIdleSystemSleep,.latencyCritical],reason:"绘制实时互动舞台")
     }
     func applicationWillTerminate(_ notification:Notification){
+        thanksTimer?.invalidate();presenter?.stop()
         reader.stop();if let a=activity{ProcessInfo.processInfo.endActivity(a)}
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {true}
@@ -108,6 +119,7 @@ final class Studio:NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
         decisionHandler((u==nil || u?.scheme=="about") ? .allow:.cancel)
     }
     func webViewWebContentProcessDidTerminate(_ webView:WKWebView){
+        presenter?.stop()
         reader.stop()
         let alert=NSAlert()
         alert.messageText="显示进程意外中止"
@@ -127,12 +139,26 @@ final class Studio:NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
         guard message.frameInfo.isMainFrame,let m=message.body as? Message,let name=m["type"] as? String else{return}
         if offscreen{bench?(self,m)}
         if name=="error"{
+            reader.stop()
             let a=NSAlert();a.messageText="无法载入熊熊小学圣诞联欢会";a.informativeText=m["message"] as? String ?? "无法渲染";a.runModal();return
         }
         if message.webView===stage{
             switch name{
             case "ready":isScreenReady=true;toStage(["type":"ping"])
+            case "presenter":
+                // Offscreen regression tests never touch credentials, microphone or speech engines.
+                guard !offscreen else {
+                    toStage(["type":"hostResult","op":m["op"] as? String ?? "probe",
+                             "id":m["id"] as? Int ?? 0,"ok":false,"enabled":false,"speaking":false,
+                             "mode":"off","cloudReady":false,"msg":"测试模式未启用主持服务"])
+                    return
+                }
+                if presenter==nil {presenter=PresenterBridge{[weak self] packet in self?.toStage(packet)}}
+                presenter?.receive(m)
+            case "thanksReceipt":
+                if !offscreen{thanks.accepted(m)}
             case "state":
+                if let s=m["state"] as? Message{thanks.update(s)}
                 lastState=m;toControl(m)
                 if reportStats,let state=m["state"] as? Message,let n=state["sequence"] as? Int,n%12==0{
                     let line="fps=\(state["fps"] ?? "-")  players=\((state["people"] as? [Any])?.count ?? 0)  window=\(screen.isVisible)\n"
@@ -149,7 +175,12 @@ final class Studio:NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
                 if let s=lastState{toControl(s)}
                 toControl(["type":"templates","value":templates])
                 toStage(["type":"ping"])
-            case "command":if let payload=m["data"] as? Message{toStage(payload)}
+            case "thanks":
+                if m["op"] as? String=="preview" {
+                    let line=PublicThanksAX.line(name:m["name"] as? String ?? "",gift:m["gift"] as? String ?? "",anonymous:m["anonymous"] as? Bool == true,index:m["index"] as? Int ?? 0)
+                    toControl(["type":"thanksPreview","text":line])
+                }else if !offscreen { thanks.control(m) }
+            case "command":if let payload=m["data"] as? Message{toStage(thanks.prepare(payload))}
             case "pick":reader.pick(m["layout"] as? String ?? "auto")
             case "crop":if let box=m["box"] as? Message{reader.selectBox(box)}
             case "fixture":reader.runFixture()

@@ -1,3 +1,4 @@
+import {thanksLines} from './thanks-lines.mjs'
 import {parseCommand, tidy, cleanName, keyOf, giftInfo, GIFTS, GIFT_ALIASES, HEART, QUIZZES, ACTIONS, clamp} from './rules.mjs'
 const suffixes=[...Object.keys(ACTIONS),...QUIZZES.flatMap(q=>q.slice(1))].sort((a,b)=>b.length-a.length)
 const giftNames=GIFTS.map(g=>g[0])
@@ -32,18 +33,30 @@ export function rowsFromWords(words,regions={top:.055,split:.329,bottom:.914,lef
     return {zone:row.zone,text:ws.map(w=>w.s).join(' '),q:Math.min(...ws.map(w=>w.q??1)),mid:row.mid,h:row.h,items:ws}
   })
 }
-export function parseRow(text,zone='chat',icon=null){
+// A public reply can return in either OCR lane. Match the compiled phrases
+// even if the sender prefix, spaces, or punctuation were joined or dropped.
+const letters=text=>text.replace(/[^\u4e00-\u9fffA-Za-z0-9]/gu,'')
+const nickname='[一-鿿A-Za-z0-9]{1,10}'
+const echoes=new RegExp('(?:'+Object.values(thanksLines).flat()
+  .map(line=>line.split('#').map(letters).join(nickname))
+  .concat('谢谢'+nickname+'送的[一-鿿]{1,10}').join('|')+')$','u')
+const isThanksEcho=text=>text.includes('谢')&&echoes.test(letters(text))
+
+export function parseRow(text,zone='chat',icon=null,acceptQuestion=null){
   const raw=tidy(text).replace(/[﹕︰∶;；]/g,':').replace(/\uFFFD/g,'').trim()
     .replace(/送\s*出\s*(了)?/g,(_,v)=>v?'送出了':'送出')
     .replace(/赠\s*送\s*(了)?/g,(_,v)=>v?'赠送了':'赠送')
     .replace(/关\s*注\s*了\s*(主\s*播|你)/g,(_,v)=>'关注了'+v.replace(/\s/g,''))
   if(!raw||raw.length>140||noise.test(raw))return null
+  // A copied or echoed public thanks must not trigger the voice host or OCR.
+  if(isThanksEcho(raw))return null
   if(zone==='chat'){
     const colon=raw.indexOf(':')
     if(colon>=1){
       const name=person(raw.slice(0,colon)),m=raw.slice(colon+1).trim()
       // A comment never gets routed to the gift channel, even if it is written like a receipt.
-      if(!probableName(name)||presentRE.test(m)||!parseCommand(m))return null
+      if(!probableName(name)||presentRE.test(m))return null
+      if(!parseCommand(m))return acceptQuestion?.(m)?{name,type:'chat',text:m,uncertain:true}:null
       return {name,type:'chat',text:m}
     }
     if(presentRE.test(raw)||/[×✖]\s*\d+$/.test(raw))return null
@@ -94,19 +107,22 @@ export function parseRow(text,zone='chat',icon=null){
   if(ambiguous||!known||!Number.isFinite(count)||count<1||count>9999)return {type:'review',name:n,gift:g||'图标未识别',count:clamp(count||1,1,9999),raw}
   return {type:'gift',name:n,gift:known[0],count,icon:!!icon&&!giftInfo(g)}
 }
-export function readPanel(words,regions,matchIcon=()=>null){
+export function readPanel(words,regions,matchIcon=()=>null,acceptQuestion=null){
   const rows=rowsFromWords(words,regions),out=[]
   for(let i=0;i<rows.length;i++){
     let row=rows[i],next=rows[i+1]
     const left=row.items[0].x
     // A wrapped message may have the sender and text on adjacent visual lines.
     const join=next&&row.zone===next.zone&&next.mid-row.mid<2.15*Math.max(row.h,next.h)
-    if(join&&(row.zone==='chat'&&/[:：]\s*$/.test(row.text)&&parseCommand(next.text)
+    // Only consume both rows if the reply actually spans them. An unrelated
+    // receipt immediately above a complete reply still belongs to the game.
+    if(join&&!isThanksEcho(tidy(row.text))&&!isThanksEcho(tidy(next.text))&&isThanksEcho(tidy(row.text+next.text))){i++;continue}
+    if(join&&(row.zone==='chat'&&/[:：]\s*$/.test(row.text)&&(parseCommand(next.text)||acceptQuestion?.(next.text))
       || row.zone==='gift'&&/送出[了]?\s*$/.test(row.text)&&!presentRE.test(next.text)&&(countRE.test(next.text)||giftInfo(compact(next.text))))){
       row={...row,text:row.text+' '+next.text,q:Math.min(row.q,next.q),items:[...row.items,...next.items]};i++
     }
     let icon=null
-    let e=parseRow(row.text,row.zone)
+    let e=parseRow(row.text,row.zone,null,acceptQuestion)
     if(row.zone==='gift'&&(!e||e.type==='review')){
       icon=matchIcon(row);if(icon)e=parseRow(row.text,row.zone,icon)
     }
@@ -128,7 +144,7 @@ export function signature(e){
 export class WatchList{
   constructor(){this.reset()}
   reset(){this.table=new Map();this.warm=false;this.frame=0;this.prevTime=null}
-  observe(events,now=performance.now()/1000){
+  observe(events,now=performance.now()/1000,thanksFrame=null){
     if(!Number.isFinite(now))return []
     if(this.prevTime!==null&&(now-this.prevTime>5||now<this.prevTime))this.reset()
     this.prevTime=now
@@ -164,6 +180,9 @@ export class WatchList{
           bind(row,best)
         }else{
           row.track={last:now,seq:-1,paid:0,candidate:0,hits:0}
+          // Only a row first seen after explicit confirmation can be thanked.
+          // Never upgrade a baseline, a manual review or a combo increment.
+          if(this.warm&&thanksFrame&&row.e.type==='gift'&&row.e.source==='gift')row.track.grant=thanksFrame
           records.push(row.track)
         }
       }
@@ -178,7 +197,9 @@ export class WatchList{
       const needed=e.type==='gift'||e.type==='review'||e.uncertain||e.q<.45?2:1
       if(r.hits>=needed&&n>r.paid){
         const delta=n-r.paid
-        r.paid=n;emitted.push({...e,count:delta,total:n})
+        const event={...e,count:delta,total:n}
+        if(!r.paid&&r.grant&&e.type==='gift')event.thanksFrame=r.grant
+        r.grant=null;r.paid=n;emitted.push(event)
       }
     }
     for(let [k,pool] of this.table)if(pool.every(r=>now-r.last>10))this.table.delete(k)

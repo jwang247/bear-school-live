@@ -64,6 +64,11 @@ import WebKit
           if(op==='evidence'){tab('seats');document.querySelector('#seatmap button:not([disabled])').click()}
           if(op==='avatar'){tab('play');press('stage')}
         }
+        if(op==='host'){
+          document.getElementById('hostEnable').click()
+          document.getElementById('hostPreview').click()
+          document.getElementById('hostCard').scrollIntoView({block:'nearest'})
+        }
         if(op==='guide')document.getElementById('gifts').scrollIntoView()
         if(op==='seats'){press('mode');tab('seats')}
         if(op==='filled'){

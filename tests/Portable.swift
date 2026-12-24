@@ -50,12 +50,87 @@ import WebKit
         insist(location.protocol==='file:'&&document.title==='熊熊小学圣诞联欢会','wrong document')
         insist(byID('players')?.textContent==='4/56',document.body.innerText.slice(0,75))
         insist(byID('timer').textContent!=='待机'&&byID('giftTotal').textContent==='0','automatic guest countdown')
+        tab('vision')
+        insist(!byID('thanksCheck')&&!byID('thanksConfirm')&&!byID('thanksStop'),'web must have no sender')
+        const firstLine=byID('thanksLine').textContent,phrases=new Set()
+        insist(firstLine==='谢谢小满的小心心，小熊来报到啦！','initial preview')
+        for(let i=0;i<5;i++){
+          phrases.add(byID('thanksLine').textContent)
+          byID('thanksNext').click()
+        }
+        insist(phrases.size===5&&byID('thanksLine').textContent===firstLine,'5 independent previews')
+        byID('thanksName').value='一只小贝壳';byID('thanksName').dispatchEvent(new Event('input'))
+        byID('thanksGift').value='热气球';byID('thanksGift').dispatchEvent(new Event('change'))
+        insist(byID('thanksLine').textContent==='谢谢一只小贝壳的热气球，校长驾到！'&&byID('giftTotal').textContent==='0','preview must not create receipts')
+        tab('play')
+        const board=document.querySelector('#stage canvas.hud').getContext('2d')
+        const words=[],write=board.fillText
+        board.fillText=function(str,...args){words.push(str);return write.call(this,str,...args)}
+        press('pause')
+        const countdown=byID('timer').textContent
+        const times=()=>new Set(words.filter(x=>x.length===8&&x[2]===':'&&x[5]===':'))
+        for(let n=0;n<40&&times().size<2;n++)await pause(100)
+        insist(words.includes('北京时间')&&times().size>=2&&byID('timer').textContent===countdown,'paused Beijing clock')
+        insist(words.includes('正常直播')&&words.includes('无不良引导')&&words.includes('实时直播非录播'),'notice')
+        tab('prefs')
+        const sign=document.querySelector('input[data-key="liveNotice"]')
+        words.length=0;sign.click()
+        insist(!words.includes('正常直播')&&words.includes('北京时间'),'hide sign only')
+        sign.click();insist(words.includes('正常直播'),'restore notice')
+        board.fillText=write
+        // The class is paused. Sample only the five-character title, away
+        // from the live clock, and compare the actual painted HUD pixels.
+        const style=byID('titleStyle')
+        const selectTitle=n=>{style.value=String(n);style.dispatchEvent(new Event('change'))}
+        const titlePixels=()=>{
+          const k=board.canvas.width/900
+          const data=board.getImageData(Math.round(300*k),Math.round(52*k),Math.round(300*k),Math.round(58*k)).data
+          return new Uint32Array(data.buffer)
+        }
+        const changed=(a,b)=>{
+          let count=0
+          for(let i=0;i<a.length;i++)if(a[i]!==b[i])count++
+          return count
+        }
+        insist(style.value==='9'&&style.selectedOptions[0].text.includes('雪人围巾')&&style.options.length===11,'snowman default and eleven title choices')
+        insist(Array.from(style.options).every((o,i)=>o.value===String(i)&&o.text.startsWith(String(i).padStart(2,'0'))),'numbered title choices')
+        const initialTitle=titlePixels()
+        selectTitle(0)
+        const titles=[titlePixels()]
+        for(let i=1;i<=10;i++){
+          selectTitle(i)
+          const pixels=titlePixels()
+          insist(style.selectedIndex===i&&titles.every(p=>changed(p,pixels)>200),'distinct title pixels '+i)
+          titles.push(pixels)
+        }
+        insist(changed(initialTitle,titles[9])===0,'initial title matches snowman artwork')
+        byID('nextTitleStyle').click()
+        insist(style.value==='0'&&changed(titles[0],titlePixels())===0,'next restores original title')
+        byID('prevTitleStyle').click()
+        insist(style.value==='10'&&changed(titles[10],titlePixels())===0,'previous wraps to tenth title')
+        selectTitle(0)
+        insist(changed(titles[0],titlePixels())===0&&byID('timer').textContent===countdown,'original title restored without advancing the class')
+        selectTitle(9)
+        tab('play');press('pause')
         tab('seats')
         const guests=document.querySelectorAll('#seatmap .guest')
         insist(guests.length===4&&byID('vacancies').textContent.includes('52'),'four virtual pupils and 52 viewer seats')
         guests[0].click()
         insist(byID('person').textContent.includes('虚拟小熊'),'virtual pupil detail')
         tab('play')
+        insist(byID('hostBody').hidden,'voice must start disabled')
+        byID('hostEnable').click()
+        insist(byID('hostVolumeRow').hidden&&byID('hostCloudLabel').hidden&&byID('hostMicLabel').hidden,'local caption mode')
+        byID('hostPreview').click()
+        for(let i=0;i<24&&!byID('hostLine').textContent.includes('圣诞袜');i++)await pause(100)
+        insist(byID('hostLine').textContent.includes('圣诞袜'),'caption preview')
+        byID('hostTake').click()
+        insist(byID('hostStatus').textContent==='真人主持','host takeover')
+        byID('hostTake').click()
+        byID('cmd').value='怎么入座';press('chat')
+        for(let i=0;i<36&&!byID('hostLine').textContent.includes('小心心');i++)await pause(100)
+        insist(byID('hostLine').textContent.includes('小心心')&&byID('players').textContent==='4/56','local Q&A without a seat')
+        byID('hostEnable').click()
         // Keep the check inaudible while exercising real WAV/MP3 decoding.
         const connected=AudioNode.prototype.connect,launched=AudioBufferSourceNode.prototype.start
         const decoded=[]
@@ -78,6 +153,8 @@ import WebKit
         tab('play');byID('holiday').click()
         await pause(90)
         insist(byID('holiday').disabled&&byID('players').textContent==='4/56','greeting')
+        const menu=[...byID('commands').children].map(b=>b.textContent)
+        insist(menu.includes('换颜色')&&!menu.includes('换')&&menu.includes('点赞')&&['举手','纸飞机','离座','打小报告','加油','一二','布布'].every(x=>!menu.includes(x)),'filtered chat controls')
         for(const cmd of ['入座','1','上课','加入','小心心','一二加油','预约','拍拍同桌','说悄悄话','取消邀请','举手','我在哪']){
           byID('cmd').value=cmd;press('chat')
         }
@@ -182,15 +259,30 @@ import WebKit
         insist(Array.from(byID('seatGroups').querySelectorAll('b')).map(e=>e.textContent).join(',')==='14/14,14/14,14/14,14/14','bank totals')
         byID('seatQuery').value='56号';byID('seekSeat').click()
         insist(byID('person').innerText.includes('56 号'),'last seat lookup')
+        tab('prefs');selectTitle(7)
         tab('play');byID('speed').value='4';byID('speed').dispatchEvent(new Event('change'))
         for(let i=0;i<5;i++)press('next')
         insist(byID('players').textContent==='5/56'&&byID('queued').textContent==='0','automatic admission')
-        return summary+' · nickname gate, 12 gifts, both avatars, queue and next class verified'
+        style.value='0';tab('prefs')
+        insist(style.value==='7','title state survives class transition')
+        selectTitle(0)
+        tab('play')
+        for(const word of ['举手','加油','纸飞机','打小报告','一二','布布','离座','离开','下课'])chat('学生50',word)
+        insist(byID('players').textContent==='5/56','removed comments must not release a seat')
+        tab('seats')
+        seated().find(b=>b.title.includes('学生50')).click()
+        const controls=Array.from(document.querySelectorAll('#person .studentActions button'))
+        insist(controls.map(b=>b.textContent).join(',')==='换座,换颜色,换装,坐好,离座','host controls')
+        controls.at(-1).click()
+        insist(!byID('confirm').hidden&&byID('players').textContent==='5/56','dismiss confirmation')
+        byID('ok').click()
+        insist(byID('players').textContent==='4/56','desk can still release the selected seat')
+        return summary+' · 11 title styles, nickname gate, 12 gifts, both avatars, queue and next class verified'
         """
         view.callAsyncJavaScript(code,arguments:[:],in:nil,in:.page){result in
             do{
                 let status=try result.get()
-                Self.note("PASS file:// standalone, hats, captions, audio decoding, holiday chat, tours, camera controls, real local OCR, combo, reset | \(status)")
+                Self.note("PASS file:// standalone, Beijing clock and sign, host preview and questions, hats, captions, audio decoding, holiday chat, tours, camera controls, real local OCR, combo, reset | \(status)")
                 exit(0)
             }catch{Self.fail("\((error as NSError).userInfo)")}
         }

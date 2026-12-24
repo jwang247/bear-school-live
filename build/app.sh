@@ -7,7 +7,9 @@ res="$bundle/Contents/Resources"
 mac="$bundle/Contents/MacOS"
 mkdir -p "$mac" "$res"
 node build/pack.mjs
+node build/thanks.mjs
 cp dist/index.html "$res/index.html"
+cp native/presenter.mjs "$res/presenter.mjs"
 cp native/Info.plist "$bundle/Contents/Info.plist"
 plutil -lint "$bundle/Contents/Info.plist"
 if [ -e build/icon.mjs ]; then
@@ -16,7 +18,7 @@ if [ -e build/icon.mjs ]; then
 fi
 targets=()
 for arch in arm64 x86_64; do
-  swiftc -O -whole-module-optimization -target "${arch}-apple-macosx14.0" native/*.swift -o "dist/BearSchool-$arch"
+  swiftc -O -whole-module-optimization -target "${arch}-apple-macosx14.0" native/*.swift dist/ThanksLines.swift -o "dist/BearSchool-$arch"
   targets+=("dist/BearSchool-$arch")
 done
 lipo -create "${targets[@]}" -output "$mac/BearSchool"

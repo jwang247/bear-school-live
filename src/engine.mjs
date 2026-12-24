@@ -25,8 +25,8 @@ const danger={chips:'偷吃薯片',nap:'趴桌打盹',plane:'放纸飞机',pot:'
 const cycle=['board','lesson','award','photo','exit']
 const positive=['认真听讲','把字写得很工整','帮同桌收好课本','第一个打开课本']
 export class SchoolClass{
-  constructor({live=false,seed=live?Math.floor(Math.random()*4294967295)||1:73219,demo=false,sample=false,fullDemo=false,notify=()=>{},now=0}={}){
-    this.seed=seed;this.notify=notify;this.time=now;this.demo=demo;this.route=0
+  constructor({live=false,seed=live?Math.floor(Math.random()*4294967295)||1:73219,demo=false,sample=false,fullDemo=false,notify=()=>{},onReceipt=null,now=0}={}){
+    this.seed=seed;this.notify=notify;this.onReceipt=onReceipt;this.time=now;this.demo=demo;this.route=0
     this.next=new Map();this.receipts=new Map();this.giftLog=[];this.history=[];this.serial=0;this.giftTotal=0
     this.prefs=new Map();this.toGreet=[];this.greetAt=0;this.applause=0;this.ovations=0;this.teach=true;this.sample=sample
     this.live=live&&!demo&&!sample;this.guests=[];this.guestSeed=seed
@@ -113,7 +113,7 @@ export class SchoolClass{
       this.focus=null;this.dialog=null
       this.say('首位猜中水果的同学获得一朵小红花','quiz',3,5)
     }else{
-      if(this.live)this.say('欢迎来到'+this.title+'，发「圣诞快乐」一起看雪','join',0,4)
+      if(this.live)this.say('欢迎来到'+this.title+'，发弹幕「圣诞快乐」一起看雪','join',0,4)
       if(this.route>1)this.speak('一二','上课铃快响了，快找好座位！')
       this.emit('bell')
     }
@@ -269,7 +269,7 @@ export class SchoolClass{
     if(!a){
       if(p===this.teacher||p===this.guide){
         const leader=p===this.teacher
-        const calling=this.dialog?.who===(leader?'一二':'布布')
+        const calling=(this.speaker??this.dialog?.who)===(leader?'一二':'布布')
         const idle=p.actEnd<=this.time&&this.time-this.roundStart>4
         const surveying=this.teach&&idle&&!calling&&this.phase==='lesson'&&!this.check
         const side=leader?1:-1
@@ -342,7 +342,7 @@ export class SchoolClass{
     this.cancelInvites(p.key)
     this.invitations.set(q.key,{from:p.key,end:this.time+60,swap})
     this.mark(q,swap?'换位邀请':'同桌邀请',5)
-    this.say(p.name+' 邀请 '+q.name+(swap?' 换位':' 做同桌')+' · 回「同意 / 拒绝」','bond',3,6)
+    this.say(p.name+' 邀请 '+q.name+(swap?' 换位':' 做同桌')+' · 发弹幕「同意」或「拒绝」','bond',3,6)
     this.emit('glint',{x:p.x,y:p.y-64,tx:q.x,ty:q.y-68})
     return true
   }
@@ -391,7 +391,7 @@ export class SchoolClass{
     this.stackQuizzes=this.stackQuizzes.filter(i=>i!==index)
     const [clue,...answers]=QUIZZES[index]
     this.quiz={clue,answers,open:this.time,end:this.time+25,resolved:false}
-    this.say('听线索，发水果名抢答','quiz',1,2.6);this.emit('quiz',{clue});return true
+    this.say('猜水果，发弹幕说出水果名','quiz',1,2.6);this.emit('quiz',{clue});return true
   }
   answer(p,a){
     let q=this.quiz
@@ -443,14 +443,14 @@ export class SchoolClass{
     if(linked?.trouble)linked.trouble.until=p.trouble.until
     this.check={id:p.key,start:this.time,end,kind:p.trouble.kind}
     this.spotlight(p,'快坐好',3.3)
-    this.speak('布布','听到点名的同学，请马上坐好！',3)
+    this.speak('布布','被点名的同学，快发弹幕「坐好」！',3)
     let side=aisle(p.seat)
     const gy=this.guide.y,gyExit=gy>1035?1078:gy<365?279:(gy+p.y<1380?279:1078)
     let path=Math.abs(this.guide.x-side)<18?[]:[{x:this.guide.x,y:gyExit},{x:side,y:gyExit}]
     path.push({x:side,y:p.y+16})
     this.move(this.guide,path,310)
     this.act(this.teacher,'watch',7)
-    this.emit('warn');this.say(p.name+' 快发「坐好」，通过检查得 1 朵小红花','warn',4,4.3)
+    this.emit('warn');this.say(p.name+' 发弹幕「坐好」，通过巡查得一朵红花','warn',4,4.3)
     return true
   }
   sit(p){
@@ -623,7 +623,7 @@ export class SchoolClass{
     }
     this.giftFx=null;this.giftQueue.length=0
   }
-  gift(name,gift,count=1,avatar=''){
+  gift(name,gift,count=1,avatar='',thanksID=null){
     name=cleanName(name)
     const info=giftInfo(gift)
     count=Number(count)
@@ -642,6 +642,7 @@ export class SchoolClass{
     this.giftLog.length=Math.min(12,this.giftLog.length)
     this.giftTotal+=count
     this.receipts.set(title,(this.receipts.get(title)||0)+count)
+    this.onReceipt?.({type:'receipt',name,kind:info[1],title,wait:this.next.has(key),owned,only:status.startsWith('仅记录')},thanksID)
     return true
   }
   dress(p,n=1){
@@ -651,7 +652,7 @@ export class SchoolClass{
   }
   handle(e={}){
     let name=cleanName(e.name);if(!name||!keyOf(name))return false
-    if(e.type==='gift')return (!e.source||e.source==='gift')&&this.gift(name,e.gift,e.count,e.avatar)
+    if(e.type==='gift')return (!e.source||e.source==='gift')&&this.gift(name,e.gift,e.count,e.avatar,e.source==='gift'?e.thanksID:null)
     let a=e.type==='chat'||!e.type?parseCommand(e.text):{type:e.type}
     if(!a)return false
     const key=keyOf(name);let type=a.type
@@ -678,16 +679,15 @@ export class SchoolClass{
       if(type==='clap'){this.clap(null);return true}
       return false
     }
-    const cd=({clap:4,move:1.8,swap:2,shape:1.2,whiteBear:1.2,brownBear:1.2,like:3,raise:1.4,dress:1.2,report:6})[type]||0
+    const cd=({clap:4,move:1.8,swap:2,shape:1.2,like:3,dress:1.2})[type]||0
     if(cd&&p.cool[type]>this.time)return false
     if(cd)p.cool[type]=this.time+cd
-    if(p.penalty&&!['answer','leave','find','follow','like','no'].includes(type)){this.mark(p,'等一下哦');return false}
+    if(p.penalty&&!['answer','find','follow','like','no'].includes(type)){this.mark(p,'等一下哦');return false}
     switch(type){
       case 'follow':case 'find':
         this.mark(p,'#'+(p.seat+1),3);this.spotlight(p,'#'+(p.seat+1),3);this.emit('like');return true
-      case 'leave':this.leave(p);return true
-      case 'shape':case 'whiteBear':case 'brownBear':
-        p.look=type==='whiteBear'?0:type==='brownBear'?1:(p.look+1)%CHARACTERS.length;this.pref(p);this.act(p,'turn',1.6);this.burst(p,'shine')
+      case 'shape':
+        p.look=(p.look+1)%CHARACTERS.length;this.pref(p);this.act(p,'turn',1.6);this.burst(p,'shine')
         this.spotlight(p,CHARACTERS[p.look]);this.say(p.name+' 变身 '+CHARACTERS[p.look],'ok',1);return true
       case 'dress':this.dress(p);return true
       case 'move':{
@@ -702,18 +702,11 @@ export class SchoolClass{
       }
       case 'invite':return this.invite(p,this.match(a.target))
       case 'yes':case 'no':return this.reply(p,type==='yes')
-      case 'raise':this.act(p,'raise',3);this.mark(p,'我来！');this.burst(p,'shine');return true
-      case 'cheer':this.act(p,'cheer',3);this.mark(p,'加油！');this.burst(p,'heart');return true
       case 'sit':return this.sit(p)
       case 'like':this.emit('like');p.likes++;if(p.likes%3===0)this.clap(p);return true
       case 'answer':return this.answer(p,a.answer)
       case 'clap':this.act(p,'clap',1.8);this.clap(p);this.mark(p,'鼓掌');return true
-      case 'report':{
-        let q=this.buddy(p)
-        if(q?.trouble)return this.startCheck(q)
-        this.mark(p,'一切正常');return true
-      }
-      case 'chips':case 'nap':case 'pot':case 'plane':return this.trouble(p,type)
+      case 'chips':case 'nap':case 'pot':return this.trouble(p,type)
       default:return false
     }
   }
@@ -739,7 +732,7 @@ export class SchoolClass{
     if(this.quiz&&!this.quiz.resolved&&this.time-this.quiz.open>12&&this.rnd()>.3){this.answer(p,this.quiz.answers[0]);return}
     if(m===2)this.score(p,1,this.pick(positive))
     else{
-      const words=['举手','换','鼓掌','薯片','纸飞机','圣诞快乐','加油','换装','换座','火锅','鼓掌','午睡','举手','换装']
+      const words=['点赞','换颜色','鼓掌','薯片','坐好','圣诞快乐','我在哪','换装','换座','火锅','鼓掌','午睡','点赞','换装']
       if(!p.trouble)this.handle({name:p.name,text:words[m]})
     }
   }
@@ -768,7 +761,7 @@ export class SchoolClass{
       this.answer(p,this.quiz.answers[0]);return
     }
     if(this.phase==='lesson'&&this.remaining>18&&turn%5===3){
-      this.trouble(p,this.pick(this.buddy(p)?.guest?['chips','nap','pot','plane']:['chips','plane']))
+      this.trouble(p,this.pick(this.buddy(p)?.guest?['chips','nap','pot']:['chips','nap']))
     }else{
       this.act(p,this.pick(['raise','write','wiggle','cheer','nod','clap']),2.4)
     }

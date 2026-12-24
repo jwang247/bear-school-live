@@ -22,6 +22,20 @@ html[data-role=standalone] body.justStage #mount{display:block}.justStage #contr
 
 #giftCard{scroll-margin-top:12px}
 #control{container-type:inline-size}
+.stageDisplay{display:grid;grid-template-columns:minmax(118px,.7fr) minmax(220px,1.3fr);gap:12px;font-size:13px;font-weight:600}
+.stageDisplay>label,.titlePicker{display:grid;gap:6px;min-width:0}
+.stageDisplay select{width:100%;padding:6px 8px;font-variant-numeric:tabular-nums;font-weight:500}
+.titleSteps{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:5px}
+.titleSteps button{display:grid;place-items:center;padding:0;background:#eef6ef;border-color:#bfd6c9;color:var(--teal)}
+.titleSteps button::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateX(-2px) rotate(-45deg)}
+#prevTitleStyle::before{transform:translateX(2px) rotate(135deg)}
+@container(max-width:425px){
+  .stageDisplay{grid-template-columns:minmax(0,1fr);gap:9px}
+  .stageDisplay>label,.titlePicker{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+}
+@container(max-width:354px){
+  .stageDisplay>label,.titlePicker{grid-template-columns:minmax(0,1fr);gap:4px}
+}
 .gift canvas.stamp{pointer-events:none;width:27px;height:27px}
 @container(max-width:452px){.gift canvas.stamp{width:21px;height:21px}nav{gap:0;padding:0 4px}nav button{padding:9px 5px;font-size:12px}}
 @container(max-width:365px){.gifts{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -156,7 +170,7 @@ button.seat:focus-visible{z-index:2}
 #seats #person{background:#fffdf3;border-color:#e0cca6}
 .personTitle strong,.personState,#waiting,#pair{overflow-wrap:anywhere}
 .personTitle strong{user-select:text;-webkit-user-select:text}
-#person .studentActions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#person .studentActions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .studentActions button{padding:5px 1px;min-height:32px;font-size:13px}
 @container(max-width:479px){
   #seats{padding:9px;gap:9px}
@@ -181,3 +195,41 @@ button.seat:focus-visible{z-index:2}
   .points span{display:none}
   .seatTop{gap:1px}
 }
+
+/* Keep the takeover action visible when the group is enabled. */
+#hostCard{border-color:#d6decb;padding-block:12px;gap:10px}
+.hostHeader{gap:8px}.hostHeader svg{color:#ac3542;flex:none}
+.hostHeader strong{font-size:15px;white-space:nowrap}
+.hostHeader button,.hostSpeech button{min-height:30px;font-size:13px;padding:5px 11px}
+#hostTake{color:var(--red);border-color:#ecbfaf;background:#fff3e5}
+#hostTake.taking{background:var(--red);color:white}
+#hostBody{display:grid;gap:10px;min-width:0}
+#hostCast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#hostCast>div{padding:8px 10px;border-radius:10px;background:#f3f3e9;border:1px solid transparent;display:grid;gap:3px}
+#hostCast span{display:flex;align-items:baseline;justify-content:space-between}
+#hostCast span small{font-weight:650;font-variant-numeric:tabular-nums}
+#hostCast>div.talking{background:#135b49;color:white;border-color:#165546}
+#hostCast>.talking small{color:#ffe29d}
+.hostSpeech{display:flex;align-items:center;gap:10px;background:#fff3d6;border-radius:10px;color:#674428;font-size:13px;line-height:1.55;padding:8px 10px}
+#hostLine{flex:1;min-height:40px;display:flex;align-items:center}
+#hostVolumeRow,.hostOptions{font-size:13px;font-weight:600}
+#hostVolume{accent-color:#14654f;min-height:18px;padding:0;width:40px;outline-offset:4px}
+#hostValue{width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.hostOptions{display:flex;flex-wrap:wrap;gap:6px 16px}.hostOptions label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.hostOptions input{margin:0;accent-color:#13624e;height:16px;width:16px;min-height:0;padding:0}
+#hostError{color:#98283a}
+@container(max-width:410px){.hostHeader{gap:5px}.hostHeader svg{display:none}#hostCast>div{padding:6px}.hostHeader button{padding:5px 8px}.hostOptions{font-size:12px;gap:7px}}
+#thanksCard{scroll-margin-top:12px}
+#thanksCard.thanksOn{border-color:#398271}
+.thanksOn #thanksStatus{background:#176b55;color:#fff}
+.thanksDemo{display:grid;gap:10px;background:#faf6e9;padding:11px;border-radius:12px;border:1px solid #ecdfc1}
+.thanksDemo input,.thanksDemo select{flex:1;min-width:0;width:0}
+.thanksDemo small{flex:none}
+.thanksDemo .sub{margin:0}
+#thanksIndex{font-variant-numeric:tabular-nums}
+#thanksNext{min-height:29px;padding:3px 12px;font-size:13px;font-weight:750;color:#126355;background:#fffcf2;border-color:#b8d4bb}
+#thanksLine{display:block;line-height:1.5;font-size:15px;font-weight:750;color:#185547;overflow-wrap:anywhere}
+#thanksActions{flex-wrap:wrap}
+#thanksActions [hidden],#thanksQuickStop[hidden]{display:none}
+#thanksQuickStop,#thanksStop{color:#a32139;background:#ffefea;border-color:#f3c9c0}
+#thanksQuickStop{font-size:12px;min-height:28px;padding:2px 8px}

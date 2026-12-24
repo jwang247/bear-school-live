@@ -1,155 +1,137 @@
 import {GIFTS,short,clamp} from './rules.mjs'
 
-// Each cell shows an actual message first. The prompt below the page
-// covers eligibility, timing or an example that needs more than one row.
-export const CHAT_SECONDS=6
+// The blackboard and gift rail advance independently on the class clock.
+export const GIFT_SECONDS_PER_PAGE=6
+export const CHAT_SECONDS=5
+const sendHint='只发黄框里的字'
 export const chatPages=[
-  ['全场互动','前三条不用领熊，入座后发「我在哪」找座位',
-    ['圣诞快乐','点灯下雪'],['鼓掌','积攒掌声'],['点赞','飘出爱心'],['我在哪','找小熊']],
-  ['课堂捣蛋','领熊后可以捣蛋，被老师点名就赶紧发「坐好」',
-    ['薯片','偷偷吃零食'],['午睡','趴桌睡觉'],['火锅','和同桌开锅'],['纸飞机','飞向讲台']],
-  ['老师巡查','被点名后 7 秒内发「坐好」，通过巡查得红花',
-    ['举手','我来回答'],['加油','欢呼比心'],['坐好','通过巡查'],['打小报告','举报同桌']],
-  ['变身换装','领熊后直接发口令，衣服有五套可以轮换',
-    ['换','切换角色'],['换装','换套衣服'],['一二','变成白熊'],['布布','变成棕熊']],
-  ['同桌邀请','把小满换成对方昵称，邀请在 60 秒内有效',
-    ['邀请同桌 小满','坐到一起'],['换位 56号','互换座位'],['同意','接受邀请'],['拒绝','婉拒邀请']],
-  ['座位与抢答','看黑板猜水果，直接发答案，首位答对得红花',
-    ['我在哪','查座号'],['换座','随机空位'],['离座','退出本班'],['香蕉','抢答示例']]
+  [sendHint,['圣诞快乐','点灯下雪'],['鼓掌','攒掌声'],['点赞','飘爱心'],['我在哪','找小熊']],
+  [sendHint,['薯片','偷吃零食'],['午睡','趴桌睡觉'],['火锅','同桌开锅'],['坐好','通过巡查']],
+  [sendHint,['换颜色','白熊↔棕熊'],['换装','换套衣服'],['换座','随机空位'],['香蕉','抢答示例']],
+  ['替换昵称或座号',['我在哪','查座号'],['邀请同桌 小满','坐到一起'],['换位 56号','互换座位'],[['同意','拒绝'],'回复邀请']]
 ]
+// Four choices in the same blackboard area. The last page borrows width
+// from the seat lookup so the example with a target name stays legible.
+const chatRows=chatPages.map(([, ...pairs])=>{
+  const widths=pairs.some(([word])=>Array.isArray(word))?[99,172,131,150]:[138,138,138,138]
+  let x=174
+  return pairs.map(([word,effect],i)=>{
+    const w=widths[i]
+    x+=w
+    return {word,effect,w,mid:x-w/2}
+  })
+})
 export const BOARD_TOP=1181
 const cream='#fff8de',gold='#ffda85',berry='#951e30',teal='#0c544e',ink='#492c21'
-const {sin,PI}=Math
 
-export function interactionBoard({ctx,box,poly,line,circle,star,label,giftIcon,avatar,tint,
-  holly,glimmer,book,cloud,snowCrystal}){
-  function present(x,y){
-    box(x-12,y-5,24,17,3,'#fff3cb')
-    box(x-14,y-6,28,6,2,gold)
-    box(x-2,y-5,4,17,1,'#db502e')
-    for(const side of [-1,1]){
-      line([x,y-6,x+side*5,y-13,x+side*10,y-12,x+side*9,y-8,x,y-6],gold,2.4)
-    }
+const giftsPerPage=6
+const giftPages=Math.ceil(GIFTS.length/giftsPerPage)
+const start=186,end=805
+// Size columns once, taking both the gift name and its effect into account.
+function layout(items){
+  const weights=items.map(([name,,effect])=>
+    Math.max(3.5,Array.from(name).length+1.3,Array.from(effect).length))
+  const total=weights.reduce((a,b)=>a+b,0)
+  let x=start
+  return items.map((item,i)=>{
+    const w=(end-start)*weights[i]/total
+    const cell={item,x,w,mid:x+w/2,nameWidth:Math.min(Array.from(item[0]).length*22,w-34)}
+    x+=w
+    return cell
+  })
+}
+const giftRows=Array.from({length:giftPages},(_,i)=>layout(GIFTS.slice(i*giftsPerPage,(i+1)*giftsPerPage)))
+function pageStep(t,seconds){
+  return Math.floor((Math.max(0,t)+1e-6)/seconds)
+}
+
+// Only the words in the yellow boxes are literal commands. Keep the two
+// possible replies in one cell with a single shared explanation.
+export function paintChatHints({box,label,line,circle,poly},t){
+  const page=pageStep(t,CHAT_SECONDS)%chatPages.length
+  box(314,115,115,28,14,'#b71e36','#ffd69b',1.6)
+  box(324,121,23,15,5,cream)
+  poly([328,135,328,140,335,135],cream)
+  for(const x of [330,335.5,341])circle(x,128.5,1.6,berry)
+  label('发弹幕',386,129,23,cream,'center',72,900)
+  label(chatPages[page][0],513,129,22,gold,'center',150,820)
+  function command(text,x,width){
+    box(x-width/2,146,width,29,8,'#ffe39b')
+    label(text,x,160,26,'#5c2b18','center',width-11,880)
   }
-  function message(x,y){
-    box(x-14,y-11,27,19,6,'#fff5ca')
-    poly([x-8,y+6,x-9,y+13,x-2,y+6],'#fff5ca')
-    for(let j=-1;j<=1;j++)circle(x+j*6,y-1,1.62,teal)
+  for(const [i,{word,effect,w,mid}] of chatRows[page].entries()){
+    if(i)line([mid-w/2,150,mid-w/2,193],'#fff8de55',1.5)
+    if(Array.isArray(word)){
+      command(word[0],mid-41,58)
+      label('或',mid,160,20,cream,'center',20,750)
+      command(word[1],mid+41,58)
+    }else command(word,mid,Math.min(w-10,Math.max(90,word.length*26+18)))
+    label(effect,mid,186,21,cream,'center',w-10,760)
   }
-  function giftHeader(hud,g,scene){
-    present(42,1216)
-    label('礼物互动',67,1216,26,cream,'left',109,920)
-    line([193,1204,193,1227],'#ffdc848c',1.8)
+}
+
+// The rail fits below the clock and lesson text, above the first row of desks.
+// Both the actual HUD and the viewer preview call this same drawing routine.
+export function paintInteractionRail({box,line,label,giftIcon,tint},t,active){
+  const step=pageStep(t,GIFT_SECONDS_PER_PAGE)
+  const index=step%giftPages
+  const remaining=clamp(1-(t-step*GIFT_SECONDS_PER_PAGE)/GIFT_SECONDS_PER_PAGE,0,1)
+  // Stay inside the central 720 units, including on a 886 × 1920 fill crop.
+  const badge=tint('#cb3444','#a62135',208,54)
+  box(91,207,718,64,13,'#85452c')
+  box(91,204,718,63,12,tint('#ffe5a4','#dfa05b',204,63),'#8b4830',1.9)
+  box(95,208,710,55,9,'#fffae9')
+  box(95,208,start-95,55,9,badge)
+  box(start-10,208,10,55,0,badge)
+  label('礼物互动',140,223,20,cream,'center',82,900)
+  label((index+1)+'/'+giftPages,140,248,19,'#ffe3a4','center',71,800)
+  const cells=giftRows[index]
+  for(const [i,{item,x,w,mid,nameWidth}] of cells.entries()){
+    const [name,kind,effect,icon]=item
+    if(i%2===0)box(x,208,w,55,0,'#ffedcf')
+    if(kind===active)box(x+1,209,w-2,53,8,'#ffdb65')
+    if(i)line([x,215,x,256],'#e2b984',1.4)
+    giftIcon(icon,mid-nameWidth/2-2,223,12.5)
+    label(name,mid+13.5,223,22,ink,'center',nameWidth,880)
+    label(effect,mid,249,20.5,teal,'center',w-11,740)
+  }
+  box(104,264,692*remaining,2.4,1,berry)
+}
+
+// Split longer lines as the presenter speaks instead of compressing them
+// to the width of a single caption.
+function presenterLine(voice){
+  const chars=Array.from(voice.text)
+  const pages=Math.ceil(chars.length/24)||1,width=Math.ceil(chars.length/pages)
+  const offset=Math.min(pages-1,Math.floor((voice.progress||0)*pages))*width
+  return (voice.role==='主持人'?'AI 主持':voice.role+'老师')+'  '+chars.slice(offset,offset+width).join('')
+}
+
+export function interactionBoard(tools){
+  const {ctx,box,poly,line,circle,star,label,avatar,tint,holly,glimmer,book,cloud,snowCrystal}=tools
+  function captions(hud,g,scene){
+    const voice=hud.captions&&hud.hostCaption
+    const speaking=hud.captions&&g.dialog?.until>g.time
+    const msg=voice?presenterLine(voice):
+      speaking?g.dialog.who+'老师  '+g.dialog.text:
+      scene&&g.quiz&&hud.captions?scene.line:
+      g.notice&&!scene?g.notice.text:null
     if(scene){
-      const {p,mate,kind,name,title,fx}=scene,anon=hud.anonymous
-      const who=q=>anon?(q.seat+1)+'号':short(q.name,6)
+      const {p,mate,kind,name,title,fx}=scene
+      const who=q=>hud.anonymous?(q.seat+1)+'号':short(q.name,6)
       const recipient=mate&&(kind==='love'||kind==='rose')?' 送给 '+who(mate):''
-      const lines=g.tour!=null?'演练 '+(g.tour+1)+'/12':'正在上演'
       const count=fx.count>1?' ×'+fx.count:''
-      if(!anon)avatar(p,222,1215,15)
-      label(who(p)+recipient+'  ·  '+name+count+'  ·  '+title,anon?215:246,1216,22,cream,'left',anon?505:478,860)
-      box(741,1201,124,29,12,'#7b122b')
-      label(lines,803,1216,17,gold,'center',115,880)
-    }else{
-      const tip=g.count===g.guests.length?'圣诞联欢会 · 12 种礼物玩法':'先送小心心领熊，入座后解锁全部玩法'
-      label(tip,218,1216,22,cream,'left',490,830)
-      holly(843,1217,.83,-.13)
-      star(791,1216,8,gold,null,4)
-      star(811,1212,4,cream,null,4)
+      const status=g.tour!=null?'演练 '+(g.tour+1)+'/12':'正在上演'
+      box(108,1197,684,46,19,'#7b142b',gold,2)
+      label(status,181,1220,20,gold,'center',128,820)
+      if(!hud.anonymous)avatar(p,267,1220,16)
+      label(who(p)+recipient+'  ·  '+name+count+'  ·  '+title,hud.anonymous?261:292,1220,22,cream,'left',hud.anonymous?511:482,790)
+      box(131,1238,638*clamp(1-scene.d/fx.duration,0,1),3,1,gold)
     }
-  }
-  function giftTable(hud,g,scene,t){
-    const c=ctx()
-    box(12,1193,876,209,17,tint('#c5333a','#8e152b',1193,176),'#ffda87',2.6)
-    giftHeader(hud,g,scene)
-    c.save()
-    box(18,1236,864,160,12,'#fff8e9')
-    c.clip()
-    for(let j=0;j<4;j++){
-      const y=1236+40*j
-      if(j%2)box(18,y,864,40,0,'#ffeed9')
-      if(j)line([18,y,882,y],'#e9ceb2',1.15)
-    }
-    for(let col=1;col<3;col++){
-      const x=18+col*288
-      line([x,1237,x,1396],'#e8b577',2.4)
-    }
-    for(let i=0;i<GIFTS.length;i++){
-      const [name,id,effect,icon]=GIFTS[i]
-      const x=18+i%3*288,y=1256+Math.floor(i/3)*40
-      const lit=scene?.kind===id||!scene&&g.tour===i
-      const premium=id==='principal'&&!lit
-      if(lit){
-        box(x+2,y-19,284,38,9,'#ffda66',berry,2.6)
-        if(scene)box(x+7,y+15,274*clamp(1-scene.d/scene.fx.duration,0,1),3,1,berry)
-      }else if(premium)box(x+1,y-20,287,40,0,'#124b4c')
-      else if(id==='heart')box(x,y-20,287,40,0,'#ffe1dc')
-      giftIcon(icon,x+22,y,15)
-      label(name,x+44,y+1,24,premium?cream:id==='heart'?berry:ink,'left',92,890)
-      line([x+143,y-10,x+143,y+10],premium?'#ffe19c88':lit?'#ae6a29':'#e8b983',1.6)
-      label(effect,x+215,y+1,23,premium?gold:teal,'center',128,810)
-    }
-    c.restore()
-  }
-  function topLine(x,y,w,title,page,g){
-    const small=w<400
-    message(x+25,y)
-    label('弹幕互动',x+48,y,25,cream,'left',104,920)
-    label(title,x+165,y,small?18:21,gold,'left',small?79:122,850)
-    if(!small){
-      const right=x+w-89
-      box(right-69,y-14,145,28,12,'#0a403c')
-      label('鼓掌 '+g.applause+'/8',right-58,y,17,cream,'left',72)
-      for(let j=0;j<8;j++)box(right+14+j*6.5,y-6,4.6,12,2,j<g.applause?gold:'#649889')
-    }
-    const tail=x+w-(small?12:179)
-    label((page+1)+'/'+chatPages.length,tail,y,18,cream,'right',47)
-    if(!small)for(let j=0;j<chatPages.length;j++){
-      box(tail-147+j*16,y-3.5,12,7,3,page===j?gold:'#639283')
-    }
-  }
-  function chatCell(x,y,w,word,description,small){
-    const length=Array.from(word).length
-    const cmd=small?Math.min(136,Math.max(86,24*length+14)):
-      Math.min(w*.55,Math.max(w*.41,24*length+21))
-    box(x,y-17,cmd,35,10,'#ffe6ad','#ffce68',1.5)
-    label(word,x+cmd*.5,y+1,small?20:25,berry,'center',cmd-9,920)
-    const a=x+cmd+10
-    line([a,y,a+14,y,a+9,y-5],gold,2.7)
-    line([a+14,y,a+9,y+5],gold,2.7)
-    label(description,a+24,y+1,small?20:23,cream,'left',w-cmd-37,780)
-  }
-  function chatPanel(hud,g,t,scene){
-    const start=scene?285:12,end=hud.liveSlot?615:888
-    const width=end-start,compact=width<400
-    const page=Math.floor((t+1e-6)/CHAT_SECONDS)%chatPages.length
-    const [title,tip,...commands]=chatPages[page]
-    const now=g.dialog,caption=hud.captions&&now&&now.until>g.time
-    const remark=caption?now.who+'老师  '+now.text:scene&&g.quiz&&hud.captions?scene.line:
-      g.notice&&!scene?g.notice.text:tip
-    box(start,1411,width,176,16,tint('#146859','#0b413c',1411,174),'#e8b65f',2.2)
-    topLine(start,1434,width,title,page,g)
-    line([start+13,1453,end-13,1453],'#e9ce897a',1.3)
-    if(compact){
-      for(let i=0;i<4;i++){
-        const [word,desc]=commands[i]
-        const x=start+width*(i%2+.5)/2,y=1471+Math.floor(i/2)*63
-        label(word,x,y,22,gold,'center',width/2-12,910)
-        label(desc,x,y+27,19,cream,'center',width/2-12)
-      }
-      return
-    }
-    const col=(width-26)/2
-    for(let i=0;i<4;i++){
-      const x=start+17+i%2*col,y=1478+Math.floor(i/2)*43
-      chatCell(x,y,col-12,...commands[i],width<720)
-    }
-    box(start+8,1544,width-16,36,10,'#073732')
-    label(remark,start+width/2,1562,21,caption?'#ffe18d':'#fff1c6','center',width-41,760)
-    if(width>750){
-      snowCrystal(start+23,1562,8,.35,gold)
-      snowCrystal(end-23,1562,8,.35,gold)
-    }
+    if(!msg)return
+    const y=scene?1277:1220
+    box(107,y-21,686,42,17,'#062f30dd','#8faf87',1.4)
+    label(msg,450,y,23,voice||speaking?gold:cream,'center',655,790)
   }
   function cameraSlot(){
     const c=ctx()
@@ -161,25 +143,38 @@ export function interactionBoard({ctx,box,poly,line,circle,star,label,giftIcon,a
     }
     c.restore()
   }
-  return function board(hud,g,t,scene){
+  // Leave the lower area quiet for viewer comments, close-ups and camera.
+  function floor(hud,g,t,scene){
     const c=ctx();c.save()
-    box(0,BOARD_TOP,900,1600-BOARD_TOP,0,tint('#134635','#062e2e',BOARD_TOP,419))
-    for(let i=0;i<22;i++)box(44*i-6,1188,15,413,0,'#75ad8031')
-    for(let i=0;i<10;i++)box(0,1190+44*i,900,13,0,'#75ad8031')
-    box(0,1181,900,6,0,'#ffd796')
+    box(0,BOARD_TOP,900,1600-BOARD_TOP,0,tint('#145347','#0b3535',BOARD_TOP,419))
+    for(let i=0;i<15;i++)box(64*i-12,1188,17,412,0,'#98bf8a0a')
+    for(let i=0;i<7;i++)box(0,1190+64*i,900,17,0,'#98bf8a0a')
+    box(0,BOARD_TOP,900,6,0,'#ffd796')
     for(let i=-1;i<27;i++){
       const x=i*36
       poly([x,1181,x+15,1181,x+10,1187,x-5,1187],'#c4363b')
       line([x+21,1186,x+26,1181],cream,2.4)
     }
-    giftTable(hud,g,scene,t)
-    chatPanel(hud,g,t,scene)
+    for(let i=0;i<30;i++){
+      const x=30+(i%6)*157+22*Math.sin(i*41),y=1230+Math.floor(i/6)*78+15*Math.cos(i*5)
+      if(i%3===0)snowCrystal(x,y,14+(i%5)*2,i*.13,'#ffedb51a')
+      else star(x,y,4+i%8,'#ffe1982e',null,4,.3)
+    }
+    for(const side of [-1,1]){
+      holly(450+side*398,1220,.93,side*.18)
+      for(let i=0;i<3;i++)circle(450+side*(365-i*10),1220,2.3-i*.35,'#fce6ab85')
+    }
+    captions(hud,g,scene)
     if(hud.liveSlot)cameraSlot()
     for(let i=0;i<26;i++){
-      const x=i*36,l=.82+.15*sin(t*2.5+i*PI*.63)
+      const x=i*36,l=.82+.15*Math.sin(t*2.5+i*Math.PI*.63)
       glimmer(x,1595,9,'#ffd369',l*.55)
       circle(x,1595,3.22*l,[gold,'#f78075','#98dec6'][i%3])
     }
     c.restore()
   }
+  function rail(g,t,scene){
+    paintInteractionRail(tools,t,scene?.kind??GIFTS[g.tour]?.[1])
+  }
+  return {floor,rail}
 }

@@ -62,13 +62,31 @@ test('较大的同款礼物滚出窗口，留下的小连击仍可继续增长',
 })
 
 test('小窗口中的分号只作评论分隔，错误的礼物名不推测为小心心',()=>{
-  assert.equal(chat('小鹿; 举手').name,'小鹿')
+  assert.equal(chat('小鹿; 点赞').name,'小鹿')
   assert.equal(chat('名字；午睡').text,'午睡')
   assert.equal(chat('合喷：换座').name,'合喷')
   assert.equal(gift('小满; 送出小心心 ×3'),null)
   assert.equal(chat('小满; 送出小心心 ×3'),null)
   assert.equal(gift('小满 送出小心巳 ×3').type,'review')
   assert.equal(parseRow('小满 送出超级心心 ×3','gift','小心心').type,'review')
+})
+test('旧口令和别名不再被识别为评论，姓名与口令黏连或跨行也无效',()=>{
+  const word=(s,y)=>({s,x:.14,y,w:.53,h:.03,q:.97})
+  for(const text of ['举手','到','加油','跳','纸飞机','飞纸飞机','扔纸飞机','捣蛋','打小报告','告状','一二','布布','离座','下课','离开']){
+    for(const raw of ['小鹿 '+text,'小鹿'+text,'小鹿：'+[...text].join(' ')+'！'])assert.equal(chat(raw),null,raw)
+    assert.deepEqual(readPanel([word('小鹿：',.4),word(text,.44)]),[],text)
+  }
+  const rows=readPanel([word('一二 送出了 加油鸭 ×1',.12),word('布布 送出了 棒棒糖 ×2',.2),word('一二：我在哪',.48)])
+  assert.deepEqual(rows.map(r=>[r.name,r.gift||r.text]),[['一二','加油鸭'],['布布','棒棒糖'],['一二','我在哪']])
+})
+test('保留口令、邀请换位的目标和抢答都能从评论区读取',()=>{
+  assert.equal(chat('小鹿：换'),null)
+  assert.equal(chat('小鹿换颜色').text,'换颜色')
+  const examples=['圣诞快乐','鼓掌','点赞','我在哪','薯片','午睡','火锅','坐好','换颜色','换装','换座','换位 56号','邀请同桌 小满','同意','拒绝','香蕉']
+  for(const text of [...examples,'聖誕快樂','找我','我在','看我','坐下','吃东西','拍手','变身','换角色','换衣服','换位','换坐','换位置','换座位',
+    '接受','不同意','坐正','起床','我在哪里','偷吃','偷吃薯片','睡觉','趴下','吃火锅','小火锅','掌声','一起鼓掌','邀请同座 小满','同桌邀请 小满','交换座位 小满']){
+    assert.deepEqual(chat('小鹿：'+text),{name:'小鹿',type:'chat',text},text)
+  }
 })
 test('仅文字后缀、矛盾的礼物图案和无凭据图标不自动发放小熊',()=>{
   for(const text of ['小满 超级小心心 ×1','小满小心心 ×1','小满 小心巳 ×1','小满 送出了 小心心 🌹 ×1','小满 送出了 🍭 ×1','小满']){
@@ -119,7 +137,7 @@ const gift=s=>parseRow(s,'gift'),chat=s=>parseRow(s,'chat')
 test('中英文冒号、关注、点赞、等级、带数字昵称和表情',()=>{
   assert.equal(chat('小海：换座').text,'换座');assert.equal(chat('• 晚星:坐好').name,'晚星')
   assert.equal(chat('【铁粉】 三禾 关注了主播').type,'follow')
-  assert.equal(chat('1h：换').name,'1h');assert.equal(chat('03号 为主播点赞了').type,'like')
+  assert.equal(chat('1h：换颜色').name,'1h');assert.equal(chat('03号 为主播点赞了').type,'like')
   assert.equal(chat('向日葵：邀请同桌 小鹿').text,'邀请同桌 小鹿')
   assert.equal(chat('小兰：无关的话'),null)
   assert.equal(chat('大家好，哈哈'),null)
@@ -137,12 +155,12 @@ test('防止以聊天伪造礼物，礼物框识别连击数字及未知图标',
 })
 test('文字坐标分行，多个分段和跨行消息，忽略输入框',()=>{
   const word=(s,x,y)=>({s,x,y,h:.027,w:.10,q:.96})
-  let words=[word('小满',.1,.17),word('送出',.35,.17),word('大啤酒',.5,.171),word('× 2',.82,.17),word('白云：',.1,.53),word('坐好',.3,.569),word('伪造:换',.3,.95)]
+  let words=[word('小满',.1,.17),word('送出',.35,.17),word('大啤酒',.5,.171),word('× 2',.82,.17),word('白云：',.1,.53),word('坐好',.3,.569),word('伪造:换颜色',.3,.95)]
   let result=readPanel(words)
   assert.equal(result.length,2);assert.equal(result[0].name,'小满');assert.equal(result[0].count,2);assert.equal(result[1].text,'坐好')
 })
 test('基线、重复帧、滚动及旧数据重现不重复触发；新同文行仍可触发',()=>{
-  const d=new WatchList(),c=chat('松鼠：换'),b=chat('白鸽：换座')
+  const d=new WatchList(),c=chat('松鼠：换颜色'),b=chat('白鸽：换座')
   assert.equal(d.observe([c],0).length,0)
   assert.equal(d.observe([c],.4).length,0)
   assert.equal(d.observe([c,b],.8).length,1)

@@ -4,7 +4,7 @@ import {room} from './classroom.mjs'
 const setup=n=>room(n,'小淘气')
 test('纸飞机飞到老师身旁才记录淘气，连续投递分开站位',()=>{
   const g=setup(6)
-  for(let i=0;i<3;i++)g.handle({name:g.spots[i].name,text:'纸飞机'})
+  for(let i=0;i<3;i++)assert.ok(g.trouble(g.spots[i],'plane'))
   g.tick(1.8);assert.equal(g.rank('mischief').length,0)
   g.tick(.4);assert.equal(g.rank('mischief').length,3)
   assert.equal(new Set(g.list().filter(p=>p.penalty).map(p=>p.penalty.x)).size,3)
@@ -16,7 +16,7 @@ test('共享暖锅后会自动巡查，其他动作不能夺走目标特写',()=
   assert.ok(g.check)
   const who=g.check.id
   assert.ok(who===g.spots[0].key||who===g.spots[1].key)
-  g.handle({name:g.spots[4].name,text:'换'})
+  g.handle({name:g.spots[4].name,text:'换颜色'})
   assert.equal(g.focus.id,who)
   assert.ok(g.handle({name:who,text:'坐好'}))
   assert.equal(g.check,null)
@@ -44,7 +44,7 @@ test('整个教室没有空位时普通观众不能靠口令进入等候名单',
   assert.equal(g.next.size,0)
   g.gift('云','小心心',3)
   assert.deepEqual(g.snapshot().queue,['云'])
-  g.handle({name:'云',text:'下课'})
+  assert.equal(g.handle({name:'云',text:'下课'}),false)
   assert.deepEqual(g.snapshot().queue,['云'])
 })
 test('同桌移走或离开后，不会遗留跨桌的锅或检查对象',()=>{

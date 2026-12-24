@@ -53,16 +53,16 @@ export const QUIZZES = [
   ['绿油油的外套，切面像一颗星','杨桃']
 ]
 export const ACTIONS = {
-  '圣诞快乐':'holiday','聖誕快樂':'holiday','找我':'find','我在':'find','跳':'cheer',
-  '到':'raise','看我':'find','坐下':'sit','吃东西':'chips','捣蛋':'plane','拍手':'clap',
-  '换':'shape','一二':'whiteBear','布布':'brownBear','变身':'shape','换角色':'shape','换装':'dress','换衣服':'dress',
+  '圣诞快乐':'holiday','聖誕快樂':'holiday','找我':'find','我在':'find',
+  '看我':'find','坐下':'sit','吃东西':'chips','拍手':'clap',
+  '换颜色':'shape','变身':'shape','换角色':'shape','换装':'dress','换衣服':'dress',
   '换位':'move','换座':'move','换坐':'move','换位置':'move','换座位':'move',
   '同意':'yes','接受':'yes','拒绝':'no','不同意':'no',
-  '坐好':'sit','坐正':'sit','起床':'sit','举手':'raise','我在哪':'find','我在哪里':'find',
+  '坐好':'sit','坐正':'sit','起床':'sit','我在哪':'find','我在哪里':'find',
   '偷吃':'chips','薯片':'chips','偷吃薯片':'chips','睡觉':'nap','午睡':'nap','趴下':'nap',
-  '火锅':'pot','吃火锅':'pot','小火锅':'pot','飞纸飞机':'plane','扔纸飞机':'plane','纸飞机':'plane',
-  '鼓掌':'clap','掌声':'clap','一起鼓掌':'clap','下课':'leave','离座':'leave','离开':'leave',
-  '点赞':'like','加油':'cheer','打小报告':'report','告状':'report'
+  '火锅':'pot','吃火锅':'pot','小火锅':'pot',
+  '鼓掌':'clap','掌声':'clap','一起鼓掌':'clap',
+  '点赞':'like'
 }
 export const tidy = str=>String(str??'').normalize('NFKC').replace(/[\p{Cf}\x00-\x1f\x7f]/gu,'').trim()
 export const cleanName = str=>Array.from(tidy(str).replace(/^[\s•·●‧◆@★:：|]+/gu,'').replace(/\s+/g,' ')).slice(0,28).join('').trim()
@@ -82,7 +82,7 @@ export function parseCommand(raw){
   return null
 }
 export const DEMO_NAMES=['白桃汽水','松果','星星糖','云朵','小北','肉桂','小团子','栗子','向日葵','阿福','西瓜冰','远山','猫薄荷','满月','大橘','小鱼干','叮当','软糖','夏至','山雀','晴天','葡萄籽','糯糯','阿沐','鲤鱼','胖丁儿','小满','灯塔','糖炒栗子','北极星','小行星','蘑菇','奶糖','团圆','小年糕','多多','小棉花','糯米','初雪','飞鸟','橘子','木棉','可可','米糕','甜橙','小芋圆','晚星','铃儿','可颂','小月亮','小麦','阿喜','铃铛','奶油','小木马','银杏','小花生','阿楠','晨曦','梅子']
-export const DEMO_CASES=['小满 送出了 小心心 × 1','云朵 送出了 小心心 × 1','云朵：换','小满：换座','小满：邀请同桌 云朵','云朵：同意','小满：举手','北辰 送出了 啤酒 × 3','云朵：坐好','北辰：圣诞快乐']
+export const DEMO_CASES=['小满 送出了 小心心 × 1','云朵 送出了 小心心 × 1','云朵：换颜色','小满：换座','小满：邀请同桌 云朵','云朵：同意','小满：换装','北辰 送出了 啤酒 × 3','云朵：坐好','北辰：圣诞快乐']
 export const ease=x=>x*x*(3-2*x)
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 export const sum=a=>a.reduce((x,y)=>x+y,0)

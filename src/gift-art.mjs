@@ -519,8 +519,7 @@ export function giftPainter(brush){
     l.restore()
   }
   function card(hud,s){
-    // The lens has its own column in the chat area. It never intersects
-    // the fixed gift chart or the optional lower-right camera feed.
+    // Keep the lens clear of the caption and the lower-right camera feed.
     const c=ctx()
     c.save()
     box(12,1411,262,176,15,'#193b41',yellow,3)

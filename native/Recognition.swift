@@ -8,7 +8,7 @@ typealias Message = [String:Any]
 
 // All processing stays within this process. No OCR frames are written to disk.
 enum LocalOCR {
-    static let lexicon = ["小心心","抖音","啤酒","大啤酒","玫瑰","棒棒糖","鲜花","加油鸭","爱你呦","爱你哟","天鹅之梦","送你花花","墨镜","Thuglife","热气球","圣诞快乐","我在哪","举手","换装","换座","换位","坐好","同意","拒绝","鼓掌","邀请同桌","送出了","为主播点赞了"]
+    static let lexicon = ["小心心","抖音","啤酒","大啤酒","玫瑰","棒棒糖","鲜花","加油鸭","爱你呦","爱你哟","天鹅之梦","送你花花","墨镜","Thuglife","热气球","圣诞快乐","我在哪","点赞","薯片","午睡","火锅","换颜色","换装","换座","换位","坐好","同意","拒绝","鼓掌","邀请同桌","送出了","为主播点赞了"]
     static func words(_ input: CGImage) throws -> [Message] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate

@@ -6,6 +6,8 @@ func startSelfTest(_ studio:Studio) {
     func report(_ str:String){FileHandle.standardOutput.write(Data((str+"\n").utf8))}
     func fail(_ str:String)->Never{report("FAIL | "+str);exit(1)}
     report("Starting local bundle test")
+    PublicThanksAX.selfTest()
+    report("PASS | offline public thanks controls, draft and caption checks")
     studio.offscreen=true
     var ready=0,stage=0
     studio.bench={s,p in

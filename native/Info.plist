@@ -10,13 +10,14 @@
     <key>CFBundleName</key><string>熊熊小学圣诞联欢会</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleIconFile</key><string>BearSchool</string>
-    <key>CFBundleShortVersionString</key><string>1.6.3</string>
-    <key>CFBundleVersion</key><string>13</string>
+    <key>CFBundleShortVersionString</key><string>1.9.2</string>
+    <key>CFBundleVersion</key><string>23</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>NSScreenCaptureUsageDescription</key><string>只读取你选择的互动消息窗口，在本机识别评论和礼物，不采集音频。</string>
+    <key>NSMicrophoneUsageDescription</key><string>开启自动让声时，仅在本机检测麦克风音量。你说话时虚拟主持暂停，不录音或上传声音。</string>
     <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
 </dict>
 </plist>

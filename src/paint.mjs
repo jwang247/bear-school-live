@@ -1,6 +1,8 @@
+import {paintPartyTitle,DEFAULT_TITLE_STYLE} from './title-styles.mjs'
+import {beijingTime} from './board-clock.mjs'
 import {SHUTTER} from './ceremony.mjs'
 import {giftScene,giftPainter} from './gift-art.mjs'
-import {interactionBoard,BOARD_TOP} from './interaction-board.mjs'
+import {interactionBoard,paintChatHints,BOARD_TOP} from './interaction-board.mjs'
 import { shortTime, short, clamp, ease } from './rules.mjs'
 import { SEATS,COLS,PAIR_GAP,AISLES } from './engine.mjs'
 
@@ -181,7 +183,7 @@ function wall(g,t,scene){
     for(let j=0;j<8;j++)circle(72+56*sin(j*PI/4),167+56*cos(j*PI/4),2,white)
   }
 }
-function festoon(t,lit){
+function festoon(t,lit,notice){
   for(const sign of [-1,1]){
     save();c.translate(450,0);c.scale(sign,1)
     // Branches, a velvet knot, hanging baubles and little fairy bulbs.
@@ -194,7 +196,8 @@ function festoon(t,lit){
         line([-8,0,7,0],'#96bd64',.86);restore()
       }
     }
-    for(const [x,y,r,fill] of [[181,48,10,'#d43132'],[220,73,14,'#edaa39'],[258,54,12,'#bd2432']]){
+    const ornaments=sign<0&&!notice
+    if(ornaments)for(const [x,y,r,fill] of [[181,48,10,'#d43132'],[220,73,14,'#edaa39'],[258,54,12,'#bd2432']]){
       line([x,20,x,y-r],'#ecc769',1.7)
       box(x-4,y-r-5,8,7,1,'#efbd64')
       circle(x,y,r,fill,'#ffe4a0',1.5)
@@ -208,13 +211,60 @@ function festoon(t,lit){
       circle(x-.55,y-.45,1.75,'#fffce0')
     }
     bow(278,16,1.04,.33)
+    if(!ornaments){restore();continue}
     snowCrystal(268,96,13,t*.12,'#cde4db')
     star(171,92,7+sin(t*2)*1.4,'#ffe7a2',null,4,.3)
     star(245,77,4,'#ffecbe',null,4,.3)
     restore()
   }
 }
-function welcomeBoard(scene,anonymous,quiz){
+function clockOnBoard(time){
+  save();c.translate(674,62)
+  // Brass hanging loop, two bear ears, enamel frame and an ivory dial.
+  line([-18,-33,0,-53,18,-33],'#ffdb8c',2.6)
+  circle(0,-53,3.6,'#fff0ad','#92532e',1.2)
+  for(const sign of [-1,1]){
+    circle(sign*32,-28,12.5,'#b12735','#ffe19b',2.2)
+    circle(sign*32,-28,7.2,'#f59570','#862934',1.2)
+  }
+  shade(5,3,'#041c2080')
+  circle(0,0,41,'#a52331','#ffdf8e',2.6);shadowOff()
+  circle(0,0,36,tint('#ffe6b1','#fffbed',-36,55),'#c77939',2)
+  for(let i=0;i<60;i++){
+    const a=i*TAU/60,major=i%5===0,r=major?28:32
+    line([r*sin(a),-r*cos(a),34*sin(a),-34*cos(a)],major?'#613d32':'#b88b58',major?2.5:1)
+  }
+  for(const n of [3,6,9,12]){
+    const a=n*TAU/12
+    label(n,21*sin(a),-21*cos(a),12,'#633527','center',18,900)
+  }
+  function hand(turn,r,width,color,tail){
+    const a=TAU*turn
+    line([-tail*sin(a),tail*cos(a),r*sin(a),-r*cos(a)],color,width)
+  }
+  hand(time.hour,16,4.8,'#163e38',2)
+  hand(time.minute,26,3.2,'#163e38',3)
+  hand(time.second,30,1.8,'#d12532',8)
+  circle(0,0,3.8,'#d43736','#ffe7aa',1.4)
+  restore()
+  box(613,102,122,40,10,'#073b34','#e2b767',1.6)
+  label('北京时间',674,111,15,'#ffe29e','center',104,820)
+  label(time.text,674,130,21,'#fff9dc','center',112,900)
+}
+
+function liveNotice(){
+  save()
+  for(const x of [188,274])line([x,24,x,53],'#eabb6b',2.4)
+  shade(5,3,'#031e2480')
+  box(165,44,132,91,12,'#093f36','#ebc278',2);shadowOff()
+  box(169,48,124,29,8,tint('#d44335','#ab2034',48,29))
+  circle(184,62,4.2,'#fff2b1')
+  label('正常直播',237,63,20,white,'center',93,870)
+  label('无不良引导',231,93,19,'#ffe2a1','center',120,800)
+  label('实时直播非录播',231,118,17,white,'center',122,800)
+  restore()
+}
+function welcomeBoard(scene,anonymous,quiz,notice){
   const d=scene.d,k=ease(clamp(Math.min(d/.36,(20-d)/.49),0,1))
   save();c.globalAlpha=k
   box(152,8,596,222,12,tint('#16203a','#193958',8,220),'#eeaa3c',4)
@@ -229,6 +279,10 @@ function welcomeBoard(scene,anonymous,quiz){
   }
   for(const side of [-1,1]){
     save();c.translate(450,0);c.scale(side,1)
+    if(side>0||notice){
+      star(248,177,10+sin(d*3),gold,white,5,.5,1,d*.4)
+      star(264,161,5,white,null,4,.36);restore();continue
+    }
     poly([172,46,273,46,246,74,273,102,162,102],'#a20c34','#f9c854',2)
     poly([182,85,201,92,182,102],'#6a132f','#e29042',1)
     for(let i=0;i<3;i++){
@@ -237,18 +291,31 @@ function welcomeBoard(scene,anonymous,quiz){
     }
     restore()
   }
-  box(249,29,402,64,14,tint('#ed4341','#a21231',28,67),'#ffda79',3)
-  for(const side of [-1,1])star(450+side*166,60,15,gold,white,5,.5,1,d*.4)
+  box(300,29,300,64,14,tint('#ed4341','#a21231',28,67),'#ffda79',3)
+  for(const side of [-1,1])star(450+side*134,60,10,gold,white,5,.5,1,d*.4)
   const name=anonymous?'熊熊小学':short(scene.p.name,7)+' 校长'
-  label(name,450,61,41,'#fff9d5','center',285,950,'#81182a',4)
-  label('热气球  ·  校长驾到',450,118,26,'#ffda7e','center',421,860)
-  const message=quiz?(quiz.resolved?'谜底是「'+quiz.answers[0]+'」':'抢答 · '+quiz.clue+'？'):scene.line
+  label(name,450,61,39,'#fff9d5','center',240,950,'#81182a',4)
+  label('热气球  ·  校长驾到',450,118,26,'#ffda7e','center',290,860)
+  const message=quiz?(quiz.resolved?'谜底是「'+quiz.answers[0]+'」':'发弹幕猜水果 · '+quiz.clue+'？'):scene.line
   label(message,450,165,35,'#fff6d2','center',450,900)
-  box(238,199,424,5,2,'#925143')
-  box(238,199,424*(1-clamp(d/20,0,1)),5,2,gold)
+  box(238,193,424,5,2,'#925143')
+  box(238,193,424*(1-clamp(d/20,0,1)),5,2,gold)
   restore()
 }
-function title(g,t,anonymous,scene){
+// Only the selected mark is cached. It is shared by the screen, mirror and photos.
+function partyMark(hud){
+  if(hud.titleStyle===0||typeof document==='undefined'){paintPartyTitle(c,hud.titleStyle);return}
+  if(hud.titleArt?.style!==hud.titleStyle){
+    const canvas=document.createElement('canvas')
+    canvas.width=756;canvas.height=168
+    const pen=canvas.getContext('2d')
+    pen.scale(2.4,2.4);pen.translate(-295,-45)
+    paintPartyTitle(pen,hud.titleStyle)
+    hud.titleArt={style:hud.titleStyle,canvas}
+  }
+  c.drawImage(hud.titleArt.canvas,295,45,315,70)
+}
+function title(g,t,anonymous,scene,notice,hud){
   save();shade(9,7,'#542f2644')
   box(145,9,610,234,12,'#703929');shadowOff()
   box(145,4,610,232,11,tint('#ffdd8c','#c58443',6,234),'#953e2c',2)
@@ -264,7 +331,7 @@ function title(g,t,anonymous,scene){
   box(643,210,56,16,4,'#263e40');box(645,208,53,10,3,'#df9854')
   box(235,218,36,6,2,'#f6eed9');box(278,218,25,6,2,'#ffa895')
   const lit=g.winterUntil>t
-  festoon(t,lit)
+  festoon(t,lit,notice)
   for(const s of [-1,1]){
     save();c.translate(450,0);c.scale(s,1)
     poly([86,19,147,15,135,34,151,49,79,49],'#b32531','#ffcc73',2)
@@ -275,15 +342,7 @@ function title(g,t,anonymous,scene){
   box(341,5,218,42,12,tint('#ec4f3a','#be182e',5,42),'#ffd580',2.5)
   for(let s of [-1,1])star(450+s*86,26,8.2,'#ffe794',null,5,.5,1,s*.25)
   for(let j=0;j<4;j++)label('熊熊小学'[j],450+(j-1.5)*35,26.5,29,'#fff4cc','center',33,950,'#fff1cf',.65)
-  for(let j=0;j<5;j++){
-    const m=j-2
-    save();c.translate(450+m*58,80+m*m*.7);c.rotate(m*.029+.014*sin(j*6))
-    const ch='圣诞联欢会'[j],face=j===2?'#ffdf75':'#fff5d3'
-    label(ch,0,4.3,53,'#642424','center',57,950,'#75212c',8.3)
-    label(ch,0,1,53,'#f7a43c','center',57,950,'#ce382f',6.3)
-    label(ch,0,-.3,53,face,'center',57,950,face,1.95)
-    restore()
-  }
+  partyMark(hud)
   restore()
   let remaining=g.standby?'待机':shortTime(g.remaining)
   for(let side of [0,1]){
@@ -309,25 +368,29 @@ function title(g,t,anonymous,scene){
   }
   if(g.active&&g.focus&&scene?.kind!=='principal'){
     const p=g.players.get(g.focus.id)
-    box(10,219,124,29,13,'#b46333')
-    box(10,216,124,29,13,'#fff0b1','#ab572d',1.5)
-    label(g.focus.reason,72,231,18,ink,'center',116,900)
+    box(10,135,124,29,13,'#b46333')
+    box(10,132,124,29,13,'#fff0b1','#ab572d',1.5)
+    label(g.focus.reason,72,147,18,ink,'center',116,900)
     if(p&&!anonymous){
-      const w=clamp(Array.from(p.name).length*21+62,146,290)
-      box(10,247,w,32,15,'#823626')
-      box(10,244,w,32,15,'#fffbe1','#c47a3b',2)
-      avatar(p,28,260,14)
-      label(short(p.name,11),50,261,20,ink,'left',w-52)
+      const w=126
+      box(10,163,w,32,15,'#823626')
+      box(10,160,w,32,15,'#fffbe1','#c47a3b',2)
+      avatar(p,28,176,14)
+      label(short(p.name,5),47,177,18,ink,'left',w-42)
     }
+  }
+  if(g.active&&g.applause){
+    box(770,161,111,30,13,'#10594c','#ffd996',1.6)
+    label('鼓掌 '+g.applause+'/8',826,176,19,white,'center',100,850)
   }
   if(g.next.size&&g.phase!=='photo'){box(761,86,131,30,13,white,teal,1.5);label('等候 '+g.next.size+' 人',826,101,18,teal)}
   if(scene?.kind==='principal'&&!g.check){
-    welcomeBoard(scene,anonymous,g.quiz)
+    welcomeBoard(scene,anonymous,g.quiz,notice)
     return
   }
-  let q=g.quiz,ch=g.check,subtitle='',main='',pct=0,mainColor=white
+  let q=g.quiz,ch=g.check,subtitle='',main='',pct=0,mainColor=white,showChat=false
   if(ch){
-    main=short(g.players.get(ch.id)?.name||'同学',10)+'  快发「坐好」'
+    main=short(g.players.get(ch.id)?.name||'同学',10)+'  发弹幕「坐好」'
     subtitle='巡查中   ·   '+max(0,ch.end-g.time).toFixed(1)+' 秒'
     pct=(ch.end-g.time)/7;mainColor='#fff393'
   }else if(q){
@@ -335,7 +398,7 @@ function title(g,t,anonymous,scene){
       main=q.winner?short(q.winner,9)+' 答对了！  '+q.answers[0]:'谜底是「'+q.answers[0]+'」'
       subtitle=q.winner?'抢答正确   ·   红花 +1':'下一个谜题见';mainColor='#ffe577'
     }else{
-      subtitle='水果抢答   ·   '+Math.ceil(q.end-g.time)+' 秒'
+      subtitle='发弹幕猜水果  ·  '+Math.ceil(q.end-g.time)+' 秒'
       main=q.clue+'？';pct=(q.end-g.time)/25
     }
   }else if(scene){
@@ -345,18 +408,14 @@ function title(g,t,anonymous,scene){
   }else if(g.invitations.size&&g.active){
     const [id,req]=[...g.invitations][Math.floor(g.time/4)%g.invitations.size]
     subtitle=(req.swap?'换位申请':'同桌邀请')+'   ·   '+Math.max(0,Math.ceil(req.end-g.time))+' 秒'
-    main=short(g.players.get(req.from)?.name,5)+' → '+short(g.players.get(id)?.name,5)+'  回「同意 / 拒绝」'
+    main=short(g.players.get(req.from)?.name,5)+' → '+short(g.players.get(id)?.name,5)+'  发弹幕「同意」或「拒绝」'
     pct=(req.end-g.time)/60
   }else if(g.ambient&&g.phase==='lesson'){
     subtitle=({butterfly:'星星来访',doze:'布布打瞌睡',wind:'初雪来信'})[g.ambient.kind]+'   ·   '+Math.ceil(g.ambient.until-g.time)+' 秒'
     main=({butterfly:'嘘，找找它停在哪一排？',doze:'轻一点，别吵醒老师',wind:'看，窗外的雪花飘进来啦！'})[g.ambient.kind];pct=(g.ambient.until-g.time)/(g.ambient.until-g.ambient.at)
-  }else if(g.phase==='board'){
-    main=g.count===g.guests.length?'发「圣诞快乐」  一起看雪':'礼物「小心心」  领取昵称小熊'
-    subtitle=g.standby?'弹幕互动   ·   点亮彩灯':'课前准备   ·   '+g.title
-    pct=g.remaining/20
-  }else if(g.phase==='lesson'){
-    main=['发「圣诞快乐」  点亮彩灯','发「鼓掌」  集齐全班掌声','发「我在哪」  找到小熊','发「换」  切换一二和布布','发「坐好」  躲过巡查','发「换座」  找个新位置'][Math.floor(g.age/8)%6]
-    subtitle='第 '+String(g.route).padStart(2,'0')+' 课   ·   '+g.title
+  }else if(g.active){
+    showChat=true
+    if(g.phase==='board')pct=g.remaining/20
   }else if(g.phase==='award'){
     subtitle=g.title+'   ·   下课评比'
     main=g.remaining<3?'看镜头  ·  '+Math.ceil(g.remaining):g.honors.best||g.honors.naughty?'本班代表，请到前方集合':'大家靠近一点，一起合影！'
@@ -364,13 +423,17 @@ function title(g,t,anonymous,scene){
     main=g.phase==='exit'?'下一班见！':'全班合影   看镜头！';subtitle=g.title+'   ·   今天也很棒'
   }
   save()
-  if(ch){box(206,115,488,34,17,'#bd543f');star(231,132,9,gold)}
-  else{star(250,132,6,'#ffeabb',null,4,.27);star(650,132,6,'#ffeabb',null,4,.27)}
-  label(subtitle,450,133,24,ch?'#fff7df':'#ffe6a7','center',385,800)
-  label(main,450,174,34,mainColor,'center',536,850)
+  if(ch)box(305,115,290,34,17,'#bd543f')
+  else if(!showChat)for(const x of [318,582])star(x,132,6,'#ffeabb',null,4,.27)
+  if(showChat)paintChatHints({box,line,label,circle,poly},t)
+  else{
+    label(subtitle,450,133,24,ch?'#fff7df':'#ffe6a7','center',ch?276:244,800)
+    label(main,450,170,34,mainColor,'center',536,850)
+  }
   if(pct>0){
-    box(242,201,416,6,3,'#183b3359')
-    box(242,201,max(1,416*pct),6,3,pct<.24?'#ffac91':'#ffdb8a')
+    const y=showChat?198:194,h=showChat?3:6
+    box(242,y,416,h,3,'#183b3359')
+    box(242,y,max(1,416*pct),h,3,pct<.24?'#ffac91':'#ffdb8a')
   }
   restore()
 }
@@ -567,7 +630,7 @@ function greeting(g,t){
   }
   restore()
 }
-const bottom=interactionBoard({ctx:()=>c,box,poly,line,circle,star,label,giftIcon,avatar,tint,
+const interaction=interactionBoard({ctx:()=>c,box,poly,line,circle,star,label,giftIcon,avatar,tint,
   holly,glimmer,book,cloud,snowCrystal})
 function effects(g,events){
   for(let e of events){
@@ -656,6 +719,7 @@ const art=giftPainter({ctx:()=>c,box,oval,circle,line,poly,star,heart,avatar,lab
 export class HUD{
   constructor(back,front,model,scale=1.2){
     this.back=back;this.front=front;this.model=model;this.layers=[back,model,front]
+    this.liveNotice=true;this.exporting=false;this.titleStyle=DEFAULT_TITLE_STYLE
     this.resize(scale);this.captions=true;this.liveSlot=false;this.photo=null;this.silent=false
   }
   resize(s){
@@ -670,13 +734,17 @@ export class HUD{
     let ctx=out.getContext('2d');for(let cn of this.layers)ctx.drawImage(cn,0,0,1080,1920)
     return out
   }
-  draw(g,t,events=[]){
+  draw(g,t,events=[],epochMs=Date.now()){
     const scene=giftScene(g),stars=scene?.kind==='principal'
     if(!stars||this.starFx!==scene.fx){this.starPrint=null;this.starFx=null}
     c=this.back.getContext('2d');c.clearRect(0,0,900,1600)
     wall(g,t,scene)
     c=this.front.getContext('2d');c.clearRect(0,0,900,1600)
-    title(g,t,this.anonymous,scene)
+    const notice=this.liveNotice&&g.live&&!this.exporting
+    title(g,t,this.anonymous,scene,notice,this)
+    const time=beijingTime(epochMs)
+    this.clockSecond=time.epochSecond
+    clockOnBoard(time)
     greeting(g,t)
     if(scene){
       art.drawProps(g,scene)
@@ -691,7 +759,7 @@ export class HUD{
       }
     }
     effects(g,events)
-    bottom(this,g,t,scene)
+    interaction.floor(this,g,t,scene)
     if(scene){
       art.card(this,scene)
       this.lens.getContext('2d').clearRect(0,0,this.lens.width,this.lens.height)
@@ -704,7 +772,9 @@ export class HUD{
       art.album(g,scene,this)
     }
     c=this.front.getContext('2d')
-    // End-of-class transitions animate only above the permanent help panels.
+    // The live label belongs to the running stage, never to a saved class or principal photo.
+    if(notice&&g.phase!=='photo')liveNotice()
+    // Keep class transitions above the viewer comment area.
     save();path();c.rect(0,0,900,BOARD_TOP);c.clip()
     if(g.phase==='photo'){
       if(this.photoRoute!==g.route||this.lastGame!==g){
@@ -725,5 +795,6 @@ export class HUD{
       if(a<.37){save();c.globalAlpha=clamp((.37-a)*3,0,1);book(450,731,54,-.15);label('下一班准备上课',450,842,35,teal);restore()}
     }
     restore()
+    interaction.rail(g,t,scene)
   }
 }
