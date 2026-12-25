@@ -27,7 +27,9 @@ export function bindHost({$,text,send,ask,standalone,state}){
     e.target.checked=false
     ask('开启 DeepSeek 问答？','本地答不上来时，才把从直播窗口识别并筛选过的单条问题发送给 DeepSeek。不会附带昵称、截图或聊天记录。请先确认可以处理这些消息。接口可能计费，每 12 秒最多提问一次。','确认开启',()=>cmd('cloud',true))
   }
-  for(const key of ['hostVolumeRow','hostMicLabel','hostCloudLabel'])$(key).hidden=standalone
+  const windows=!!globalThis.SchoolWindows
+  $('hostVolumeRow').hidden=standalone
+  for(const key of ['hostMicLabel','hostCloudLabel'])$(key).hidden=standalone||windows
   return function render(h,paused){
     if(!h)return
     const on=h.enabled,allOff=standalone||cast.every(k=>h.mode[k]==='off')
@@ -55,7 +57,7 @@ export function bindHost({$,text,send,ask,standalone,state}){
     }
     text('hostLine',h.line?h.line.role+'　'+h.line.text:h.manual?'已停播，恢复后从新事件开始。':h.speaking?'听到你在讲话，主持已让麦。':
       paused?'继续课堂后恢复主持。':h.preparing?h.preparing+'正在准备台词…':h.pending?'有 '+h.pending+' 条互动待回应':'可以在手动互动里试问「怎么玩」。')
-    const hint=standalone?'网页仅显示字幕。使用 Mac 版可调用跑操团的本机语音。':
+    const hint=windows?'本地问答已开启。需要自己讲话时可点「真人接管」。':standalone?'网页仅显示字幕。桌面版可调用跑操团的本机语音。':
       (h.cloud?'已允许把筛选后的单条问题发给 DeepSeek。':h.cloudReady?'本地问答已开启，联网问答可选。':'本地问答已开启。配置 DeepSeek 密钥后可选联网问答。')+(h.mic?' 开麦避让仅检测音量，建议戴耳机。':'')
     text('hostHelp',(actual?'近十分钟时长占比，目标为 40 / 30 / 30。':'上方为目标时长占比。')+hint)
     $('hostError').hidden=!h.msg;text('hostError',h.msg||'')

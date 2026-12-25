@@ -1,6 +1,6 @@
 // Shared by the stage, the desk, and the local recognition pipeline.
-// The only admission gift is the exact 小心心 receipt. The last column
-// is reference data only. It is neither displayed nor used by game logic.
+// The catalogue maps known gifts to effects. Other verified gifts also
+// admit viewers. The last column is reference data, never used for admission.
 export const HEART='小心心'
 // One clock for the live stage and rehearsal. Gifts without a duration
 // are handled separately (admission or receipts only).
@@ -71,6 +71,15 @@ export const short = (s,n=5)=>Array.from(s||'').slice(0,n).join('')
 export const shortTime = t=>[Math.floor(Math.max(0,Math.ceil(t))/60),Math.max(0,Math.ceil(t))%60].map(n=>String(n).padStart(2,'0')).join(':')
 export const aliasGift = s=>/^thug[\s_-]*life$/i.test(s)?'墨镜':Object.hasOwn(GIFT_ALIASES,s)?GIFT_ALIASES[s]:s
 export const giftInfo = s=>GIFTS.find(g=>g[0]===aliasGift(tidy(s).replace(/\s/g,'')))
+// This validates a label, never the source. Only a verified gift row or a
+// confirmed operator entry can be a gift. A chat message cannot be one.
+export function validGiftName(value){
+  if(typeof value!=='string'||/[\x00-\x1f\x7f<>]/u.test(value))return false
+  const label=tidy(value)
+  return Array.from(label).length<=28 && /[\p{L}\p{Extended_Pictographic}]/u.test(label) &&
+    !/^(?:未知(?:礼物)?|未识别(?:礼物)?|图标未识别|图片|图标|礼物|礼物图标|礼物图片|送出[了]?|(?:连击)?[xX×✕✖*]\s*\d*)$/iu.test(label) &&
+    !/[:：]|(?:[xX×✕✖*])\s*\d+$/u.test(label)
+}
 export function parseCommand(raw){
   let s=tidy(raw).replace(/^[/!#]+/,'').replace(/[。.!！?？~～,，、]+$/,'').trim()
   if(!s || s.length>65) return null

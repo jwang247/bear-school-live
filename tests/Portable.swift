@@ -249,7 +249,7 @@ import WebKit
           document.querySelector('[data-gift="'+id+'"]').click()
         }
         for(const b of all.slice(1))gift('小鹿',b.dataset.gift,2)
-        insist(byID('players').textContent==='4/30'&&byID('giftTotal').textContent==='22','other gifts')
+        insist(byID('players').textContent==='5/30'&&byID('giftTotal').textContent==='22','other gifts admit exactly one pupil per viewer')
         gift('小鹿','heart',2);gift('小鹿','heart');gift('小满','heart')
         insist(byID('players').textContent==='6/30'&&byID('giftTotal').textContent==='26','unique hearts')
         for(let i=0;i<25;i++)gift('学生'+i,'heart')

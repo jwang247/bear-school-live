@@ -1,4 +1,4 @@
-import { HEART, GIFT_SECONDS, CHARACTERS, JOBS, CLASS_NAMES, OUTFITS, QUIZZES, cleanName, keyOf, parseCommand, giftInfo, DEMO_NAMES, clamp, hash, ease, short } from './rules.mjs'
+import { HEART, GIFT_SECONDS, CHARACTERS, JOBS, CLASS_NAMES, OUTFITS, QUIZZES, cleanName, keyOf, parseCommand, giftInfo, validGiftName, tidy, DEMO_NAMES, clamp, hash, ease, short } from './rules.mjs'
 import {SHUTTER,CAUGHT,STAND as SWAN_STAND,RELEASE as SWAN_RELEASE} from './ceremony.mjs'
 import {SWISH} from './basketball.mjs'
 import {validAvatar} from './avatar.mjs'
@@ -102,7 +102,7 @@ export class SchoolClass{
     this.#fillSeats()
     if(prefill&&this.demo){
       const seats=Array.from({length:SEATS},(_,i)=>i).filter(i=>fullDemo||![11,17,19,25].includes(i))
-      for(let i=0;i<seats.length;i++)this.#heart(this.demoList[i],1,'',seats[i])
+      for(let i=0;i<seats.length;i++)this.#admit(this.demoList[i],HEART,1,'',seats[i])
       this.demoN=seats.length
       this.lesson();this.age=12;this.lastQuiz=0;this.startQuiz(0)
       let ps=this.list()
@@ -167,23 +167,24 @@ export class SchoolClass{
     if(this.prefs.size>500)this.prefs.delete(this.prefs.keys().next().value)
     this.prefs.set(p.key,{look:p.look,suit:p.suit})
   }
-  // The only way to enqueue an admission is a validated heart receipt.
-  // No tokens are banked for a player already served in this class.
-  #heart(name,count,avatar='',demoSeat=-1){
+  // One place per viewer, even across different gifts or combo increments.
+  // Keep the actual number of hearts independent of the admission gift.
+  #admit(name,title,count,avatar='',demoSeat=-1){
     const key=keyOf(name),active=this.active&&this.players.get(key),waiting=this.next.get(key)
+    const hearts=title===HEART?count:0
     if(active||waiting){
       const record=active||waiting
-      if(avatar)record.avatar=avatar
-      record.hearts+=count
-      this.log(name+' · 小心心 ×'+count+(active?' · 已有小熊':' · 已在等候'),'done')
+      if(avatar&&!record.avatar)record.avatar=avatar
+      record.hearts+=hearts
+      if(hearts)this.log(name+' · 小心心 ×'+count+(active?' · 已有小熊':' · 已在等候'),'done')
       return true
     }
-    const ticket={name,avatar,hearts:count}
+    const ticket={name,avatar,hearts,entryGift:title,entryCount:count}
     if(this.accepting){this.#seat(ticket,demoSeat);return true}
-    if(this.next.size>=600){this.log('等候人数已达上限，请核对 '+name+' 的小心心','warn');return false}
+    if(this.next.size>=600){this.log('等候人数已达上限，请核对 '+name+' 的'+title,'warn');return false}
     this.next.set(key,ticket)
     this.welcome(name,'wait')
-    this.say(name+' · 小心心已收到 · 等候入场第 '+this.next.size+' 位','queue',1,2.8)
+    this.say(name+' · '+title+'已收到 · 等候入场第 '+this.next.size+' 位','queue',1,2.8)
     return true
   }
   #fillSeats(){
@@ -193,7 +194,7 @@ export class SchoolClass{
       this.#seat(ticket)
     }
   }
-  #seat({name,avatar='',hearts},index=-1,guest=null){
+  #seat({name,avatar='',hearts,entryGift,entryCount},index=-1,guest=null){
     // Viewer keys are sanitized names. Guest keys never match an incoming
     // nickname, including a viewer with exactly the same display name.
     const key=guest?'\0guest'+index:keyOf(name),quiet=!!guest||this.demo&&index>=0
@@ -222,7 +223,7 @@ export class SchoolClass{
       this.mark(p,'#'+(seat+1),3+p.wait)
       this.welcome(p.name)
       if(!this.focus||this.focus.until<this.time+.5)this.spotlight(p,JOBS[p.job],3.2)
-      this.say(name+' · 小心心 ×'+hearts+' · '+(seat+1)+' 号小熊入座','join',1,3)
+      this.say(name+' · '+entryGift+' ×'+entryCount+' · '+(seat+1)+' 号小熊入座','join',1,3)
       this.emit('join',{id:key})
     }
     return p
@@ -625,24 +626,23 @@ export class SchoolClass{
   }
   gift(name,gift,count=1,avatar='',thanksID=null){
     name=cleanName(name)
-    const info=giftInfo(gift)
+    if(typeof gift!=='string')return false
+    const info=giftInfo(gift) || (validGiftName(gift)?[tidy(gift),'other']:null)
     count=Number(count)
     if(!name||!keyOf(name)||!info||!Number.isInteger(count)||count<1||count>9999)return false
     const title=info[0]
     const key=keyOf(name),owned=this.active&&this.players.has(key)
-    let status
-    if(title===HEART){
-      if(!this.#heart(name,count,validAvatar(avatar)?avatar:''))return false
-      status=this.next.has(key)?'等候入场':owned?'已领小熊':'入座 '+(this.players.get(key).seat+1)+' 号'
-    }else{
-      status=this.#scheduleGift(key,info,count)
-      this.log(name+' · '+title+' ×'+count+' · '+status,'receipt')
-    }
+    if(!this.#admit(name,title,count,validAvatar(avatar)?avatar:''))return false
+    const wait=this.next.has(key)
+    const admission=wait?'等候入场':owned?'已领小熊':'入座 '+(this.players.get(key).seat+1)+' 号'
+    const effect=GIFT_SECONDS[info[1]]?(wait?'仅记录，尚在等候':this.#scheduleGift(key,info,count)):''
+    const status=effect?(owned?'':admission+' · ')+effect:admission
+    if(title!==HEART)this.log(name+' · '+title+' ×'+count+' · '+status,'receipt')
     this.giftLog.unshift({text:name+' · '+title+' ×'+count+' · '+status,kind:title===HEART?'ok':'receipt',t:this.time})
     this.giftLog.length=Math.min(12,this.giftLog.length)
     this.giftTotal+=count
     this.receipts.set(title,(this.receipts.get(title)||0)+count)
-    this.onReceipt?.({type:'receipt',name,kind:info[1],title,wait:this.next.has(key),owned,only:status.startsWith('仅记录')},thanksID)
+    this.onReceipt?.({type:'receipt',name,kind:info[1],title,wait,owned,only:effect.startsWith('仅记录')},thanksID)
     return true
   }
   dress(p,n=1){

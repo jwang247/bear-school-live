@@ -1,4 +1,4 @@
-import {GIFTS,GIFT_SECONDS,HEART,CHARACTERS,keyOf,shortTime,short,parseCommand,cleanName} from './rules.mjs'
+import {GIFTS,GIFT_SECONDS,HEART,CHARACTERS,keyOf,shortTime,short,parseCommand,cleanName,giftInfo,tidy,validGiftName} from './rules.mjs'
 import {SEATS,GROUPS,groupOf} from './engine.mjs'
 import {avatarColumn,locateAvatar,encodeAvatar} from './avatar.mjs'
 import {classroomIcon} from './paint.mjs'
@@ -8,7 +8,7 @@ import {question} from './host.mjs'
 import {hostPanel,bindHost} from './host-panel.mjs'
 import {thanksPanel,bindThanks} from './public-thanks.mjs'
 import {titleStyles,DEFAULT_TITLE_STYLE} from './title-styles.mjs'
-function markup(standalone){
+function markup(standalone,windows){
   return `<div class="deskMain">
     <header class="topbar">
       <div class="badge" aria-hidden="true">
@@ -47,10 +47,10 @@ function markup(standalone){
       </div>
       ${hostPanel(standalone)}
       <div class="card">
-        <div class="sub"><strong>手动互动</strong><small>送小心心领熊 · 点座位可选人</small></div>
+        <div class="sub"><strong>手动互动</strong><small>任意礼物入座 · 点座位可选人</small></div>
         <div class="row"><input id="nickname" placeholder="观众昵称" aria-label="观众昵称" maxlength="28" value="小同学" autocomplete="off"><input id="cmd" class="grow" placeholder="弹幕指令" aria-label="弹幕指令" value="圣诞快乐" autocomplete="off"><button data-a="chat" class="primary">触发</button></div>
         <div class="chips" id="commands"></div>
-        <div class="row mini admission"><span class="grow" id="admissionMsg">收到小心心后，带昵称的小熊会自己走到座位。</span><button data-tab="giftPage" class="link">去礼物页</button></div>
+        <div class="row mini admission"><span class="grow" id="admissionMsg">收到任意礼物后，带昵称的小熊会自己走到座位。</span><button data-tab="giftPage" class="link">去礼物页</button></div>
         <div class="row response"><button data-a="answer" id="answer">等待出题</button><button data-a="sit" id="sit">暂无巡查</button></div>
       </div>
       <div class="card"><div class="sub"><strong>最近事件</strong><button class="link" data-tab="log">查看全部</button></div><div id="brief" class="events"></div></div>
@@ -63,7 +63,7 @@ function markup(standalone){
           <label class="num" id="giftAmount">份数<input id="amount" type="number" min="1" max="9999" value="1" aria-label="礼物份数"></label>
         </div>
         <div class="row mini receiptName" id="giftTarget"><label for="giftName">观众昵称</label><input class="grow" id="giftName" maxlength="28" autocomplete="off" value="小同学"><button id="toSeats" data-tab="seats">选同学</button></div>
-        <div id="giftStatus" role="status">先用小心心领熊，再用同一昵称体验 11 个玩法</div>
+        <div id="giftStatus" role="status">任意礼物都能入座，指定礼物还有专属表演</div>
         <div class="gifts" id="gifts"></div>
         <small class="giftHelp" id="giftHelp">点击卡片仅模拟或补录，不会购买礼物。</small>
       </div>
@@ -76,11 +76,12 @@ function markup(standalone){
         <small id="layoutHelp" hidden>选窗后会显示一张本机静帧，框住礼物和评论两区，确认后才会识别文字。</small>
         <div class="row"><button data-a="pick" id="pick" class="primary grow">选择互动消息窗口</button><button data-a="fixture">样本自测</button><button data-a="stop" id="stop" disabled>停止</button></div>
         <div class="row"><button data-a="arm" id="arm" disabled class="primary grow">开启触发</button><button data-a="mock" id="mock" hidden>联调窗口</button><span id="receipt" class="pill">仅预览</span></div>
+        ${windows?'<div class="row"><button data-a="winAudio" id="winAudio" disabled class="grow">开启声音</button><small id="winAudioState">音效、轻音乐和三人主持</small></div>':''}
         <label class="pref"><span>礼物先核对<small>礼物进入「记录」，确认后再记入。弹幕照常触发。</small></span><input type="checkbox" id="confirmGifts"></label>
-        <label class="pref"><span>随小心心显示头像<small>只取同一行昵称左侧的小图。没有清晰头像时显示小熊徽章，关闭会清除已取头像。</small></span><input type="checkbox" id="withAvatars" checked></label>
+        <label class="pref"><span>随礼物显示头像<small>只取同一行昵称左侧的小图。没有清晰头像时显示小熊徽章，关闭会清除已取头像。</small></span><input type="checkbox" id="withAvatars" checked></label>
         <div class="callout" id="conditions">仅在获得平台及相关授权的场景使用。画面在本机处理，不上传。直播前先核对识别结果。</div>
       </div>
-      ${thanksPanel(standalone)}
+      ${windows?'':thanksPanel(standalone)}
       <div class="card" id="cropPanel" hidden>
         <div class="sub"><strong>框出完整的互动列表</strong><small id="cropSize">拖动鼠标画框</small></div>
         <p>从礼物区的左上角拖到评论区的右下角。可以重复框选，只保留最后一个框。</p>
@@ -118,7 +119,7 @@ function markup(standalone){
         <div class="legend"><span>上方是后排 · 每排 ${GROUPS*2} 人</span><span><i class="flowers">✿</i> 红花</span><span><i class="mischief">●</i> 淘气</span></div>
       </div>
       <div class="card" id="person" aria-label="选中同学"></div>
-      <div class="card"><div class="sub"><strong>等候入场</strong><small id="pair"></small></div><p id="waiting"></p><small>仅限已收到小心心、尚未拿到小熊的观众。满座时按先后补位，收尾阶段自动等下一班。</small></div>
+      <div class="card"><div class="sub"><strong>等候入场</strong><small id="pair"></small></div><p id="waiting"></p><small>已收到礼物的观众在这里等候。满座时按先后补位，收尾阶段自动等下一班。</small></div>
     </section>
     <section class="panel" id="log" hidden>
       <div class="card"><div class="sub"><strong>待核对</strong><button class="link" data-a="clearReview">移除已处理</button></div><p class="tiny">对照伴侣列表确认昵称、礼物和份数。连击只列新增份数，每条只能处理一次。这里只改变游戏内效果。</p><div id="reviews"></div></div>
@@ -166,7 +167,9 @@ const options=(el)=>{for(let [g] of GIFTS)el.add(new Option(g,g))}
 const countVal=el=>Math.max(1,Math.min(9999,Math.floor(Number(el.value)||1)))
 const format=e=>e.name+' · '+(e.type==='chat'?e.text:e.type==='follow'?'关注':e.type==='like'?'点赞':e.gift+' ×'+e.count)
 export function createDesk(where,send,native,standalone,reader=null){
-  where.innerHTML=markup(standalone)
+  const windows=!standalone&&window.SchoolWindows===true
+  where.innerHTML=markup(standalone,windows)
+  let arming=false,winRows=[]
   let snap,tab='play',who='',to=null,promise=null,review=[],analytics=[],scanCount=0,armed=false,source='',frozen=false,
     thumb=null,templateMode=false,bx=null,templates={},seen=0,latest=null,hold=0,sampleMode='',column=null,regions={},sourceKind='pop',previewKey=0,picking=false
   let faces=[],lastRows=[],imageFrame=false,manualBeforeDemo='',manualReceipt=''
@@ -204,7 +207,7 @@ export function createDesk(where,send,native,standalone,reader=null){
     }
     if(!parseCommand(t)){say('请用「圣诞快乐」「鼓掌」，有小熊后还可发「换座」');return}
     if(!snap.people.some(p=>!p[9]&&keyOf(p[0])===keyOf(name))&&!['clap','holiday','like'].includes(parseCommand(t).type)){
-      say('这个昵称还没有小熊。只有收到「小心心」才会入座。');return
+      say('这个昵称还没有小熊。收到任意礼物后即可入座。');return
     }
     event({name,type:'chat',text:t})
   }
@@ -236,7 +239,7 @@ export function createDesk(where,send,native,standalone,reader=null){
     const status=!active?'本班正在收尾，暂停接收新表演':
       seat?(seat[1]+1)+' 号 · '+short(seat[0],8)+'　'+(mate?'同桌 · '+short(mate[0],8):'同桌空位'):
       s.queue.some(name=>keyOf(name)===key)?'正在等候入座，其他礼物只记数量':
-      '先用小心心领熊，再用同一昵称体验 11 个玩法'
+      '任意礼物都能入座，指定礼物还有专属表演'
     const playing=s.playingGift?(s.paused?'已暂停':'正在播放')+' · '+s.playingGift:''
     text('giftStatus',(playing||status)+(s.pendingGifts?' · 排队 '+s.pendingGifts+' 场':''))
   }
@@ -271,7 +274,7 @@ export function createDesk(where,send,native,standalone,reader=null){
     }
     where.querySelector('[data-a="locate"]').hidden=true
   }
-  text('buildInfo','熊熊小学圣诞联欢会 1.9.2  ·  '+(standalone?(reader?.embedded?'离线网页  ·  本地中文识别':'离线浏览器预览'):'Mac 本地版  ·  图像不上传')+'  ·  运行记录仅保留在内存中。')
+  text('buildInfo','熊熊小学圣诞联欢会 1.9.2  ·  '+(windows?'Windows 本地版':standalone?(reader?.embedded?'离线网页  ·  本地中文识别':'离线浏览器预览'):'Mac 本地版  ·  图像不上传')+'  ·  运行记录仅保留在内存中。')
   $('cmd').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)chat(e.target.value)}
   $('speed').onchange=()=>send({type:'speed',value:+$('speed').value})
   $('quality').onchange=()=>send({type:'quality',value:+$('quality').value})
@@ -290,11 +293,23 @@ export function createDesk(where,send,native,standalone,reader=null){
     let k=el.dataset.key
     send({type:['fx','music'].includes(k)?'sound':'appearance',key:k,value:el.checked})
   })
-  const thanks=bindThanks({$,text,native,standalone,get:()=>({
+  const thanks=windows?{render(){},receive(){}}:bindThanks({$,text,native,standalone,get:()=>({
     snap,armed,manual:$('confirmGifts').checked,
     source:!!source&&!sampleMode&&source!=='样本结束'&&!picking&&!frozen
   })})
   const renderHost=bindHost({$,text,send,ask,standalone,state:()=>snap?.host})
+  if(windows){
+    $('layout').closest('label').hidden=true
+    $('withAvatars').closest('label').hidden=true
+    where.querySelector('[data-a="fixture"]').hidden=true
+    $('monitor').querySelector('.twocol').hidden=true
+    $('avatarTools').hidden=$('hostMicLabel').hidden=$('hostCloudLabel').hidden=true
+    text('pick','连接直播伴侣')
+    text('sourceIntro','保持直播伴侣主窗口的「互动消息」展开，连接后先预览。')
+    text('conditions','任意礼物均可入座。识别不清的礼物，请在「记录」页核对原名和份数。只读取互动消息，不发送公屏消息。')
+    text('armHint','开启后只处理新消息。若连接中断，恢复后请重新开启触发。')
+    select('vision')
+  }
   function render(s){
     renderHost(s.host,s.paused)
     // Preselect a seated pair for manual rehearsal. Never copy a demo
@@ -319,6 +334,7 @@ export function createDesk(where,send,native,standalone,reader=null){
       who='';$('seatQuery').value=''
     }else if(who&&!s.people.some(p=>p[0]===who))who=''
     snap=s
+    if(windows)refreshButtons()
     thanks.render()
     text('mode',s.demo?'演练':s.sample?'识别自测':armed?'窗口联动':'手动控场')
     $('mode').className='mode'+(s.demo||s.sample?' amber':'')
@@ -332,7 +348,7 @@ export function createDesk(where,send,native,standalone,reader=null){
       text('holiday',s.snowSeconds?'等 '+s.snowSeconds+' 秒':'圣诞快乐')
       $('tour').hidden=!s.demo
       text('tour',s.tour==null?'礼物演练':'下一项 '+(s.tour+1)+'/12')
-      text('admissionMsg',s.demo?'演练中的同学和礼物都是模拟数据。':'发弹幕不会入座。收到小心心后，小熊会走到座位。')
+      text('admissionMsg',s.demo?'演练中的同学和礼物都是模拟数据。':'收到任意礼物后，小熊会走到座位。弹幕可以互动。')
       const touring=s.tour!=null
       $('giftTarget').hidden=$('giftAmount').hidden=touring
       $('giftPause').hidden=!touring
@@ -341,7 +357,7 @@ export function createDesk(where,send,native,standalone,reader=null){
       text('giftTour',touring?s.tour===GIFTS.length-1?'从头演练':'下一项':'礼物演练')
       text('giftHint',touring?'点卡片切换演练':s.demo||s.sample?'本地模拟':'手动补录')
       text('giftHelp',touring?'点卡片可切换或重播。演练仅用虚拟同学。':
-        '先领熊可触发 11 个玩法。卡片用于模拟或补录，不会购买礼物。')
+        '任意礼物均可入座。卡片用于模拟或补录，不会购买礼物。')
       giftStatus(s)
       for(let [i,b] of Array.from($('gifts').children).entries()){
         const current=touring?s.tour===i:s.playingGift===GIFTS[i][2]
@@ -473,7 +489,7 @@ export function createDesk(where,send,native,standalone,reader=null){
             }
             for(const m of ['换座','换颜色','换装','坐好','离座']){
               const button=btn(m,()=>{
-                if(m==='离座')ask('让这位同学离座？',name+' 将离开本轮，再次入座需要新的小心心。','确认离座',()=>act(m))
+                if(m==='离座')ask('让这位同学离座？',name+' 将离开本轮，收到任意新礼物后可再次入座。','确认离座',()=>act(m))
                 else act(m)
               },m==='离座'?'danger':'')
               button.disabled=s.phase!=='board'&&s.phase!=='lesson'
@@ -484,7 +500,7 @@ export function createDesk(where,send,native,standalone,reader=null){
         }else box.append(frag('small','muted','点击座位，查看完整昵称并替这位同学互动。'))
       }
     }
-    text('waiting',s.queue.length?'已收小心心 · '+s.queue.join('、'):'目前无人等候')
+    text('waiting',s.queue.length?'已收礼物 · '+s.queue.join('、'):'目前无人等候')
     text('pair',s.pair?'最佳搭档 '+s.pair.a+' × '+s.pair.b+'  '+s.pair.n+'次':'')
   }
   const editors=new WeakMap()
@@ -503,32 +519,67 @@ export function createDesk(where,send,native,standalone,reader=null){
         row=frag('div','review');editors.set(rec,row)
         list.insertBefore(row,list.children[index]||null)
       }else row.replaceChildren()
-      row.append(frag('span','',rec.raw+(rec.total>rec.count?'   ·   本次新增 ×'+rec.count:'')))
+      row.append(frag('span','',(rec.raw||format(rec))+(rec.total>rec.count?'   ·   本次新增 ×'+rec.count:'')))
       if(rec.done){row.dataset.closed='1';row.append(frag('small','',rec.done));continue}
       let controls=frag('div','row mini'),s=frag('select'),input=frag('input'),n=frag('input')
       input.value=rec.name;input.maxLength=28;input.setAttribute('aria-label','待补发昵称')
       n.type='number';n.value=rec.count;n.min=1;n.max=9999;n.style.width='59px'
-      options(s);s.selectedIndex=-1
-      if(rec.type==='gift')s.value=rec.gift
+      options(s);s.add(new Option('其他礼物…',''));s.selectedIndex=-1
+      const other=frag('input')
+      other.placeholder='填写直播伴侣显示的礼物原名'
+      other.setAttribute('aria-label','其他礼物原名')
+      other.hidden=true
+      s.setAttribute('aria-label','核对礼物')
+      s.onchange=()=>{other.hidden=s.selectedIndex<0||!!s.value}
+      const known=giftInfo(rec.gift)
+      if(!known){
+        s.value='';other.hidden=false
+        if(validGiftName(rec.gift))other.value=rec.gift
+      }else if(rec.type==='gift')s.value=known[0]
       controls.append(input,s,n,btn('补发',()=>{
         const name=cleanName(input.value)
-        if(!name||!s.value){say('先确认昵称并选定礼物');return}
+        const gift=s.value||(!other.hidden?tidy(other.value):'')
+        if(!name||!validGiftName(gift)){say('先核对昵称和礼物原名');return}
+        if(!Number.isInteger(+n.value)||+n.value<1||+n.value>9999){say('请核对礼物份数');return}
         if(rec.done)return
-        rec.done='已补发 '+s.value+' ×'+countVal(n)
-        event({type:'gift',name,gift:s.value,count:countVal(n),avatar:s.value===HEART?rec.avatar:''});rec.avatar=''
+        rec.done='已补发 '+gift+' ×'+countVal(n)
+        event({type:'gift',name,gift,count:countVal(n),avatar:rec.avatar||''});rec.avatar=''
         refreshReview()
       },'primary'),btn('忽略',()=>{rec.done='已忽略';rec.avatar='';refreshReview()}))
       if(rec.avatar){
         const img=frag('img','reviewAvatar');img.src=rec.avatar;img.alt='本条礼物头像'
         row.append(img)
       }
-      row.append(controls)
+      row.append(other,controls)
     }
   }
   refreshReview()
 
-  function disarm(){if(armed&&snap?.host?.enabled)send({type:'host',key:'clear'});armed=false;tracker.reset();refreshButtons()}
+  function disarm(){
+    if(windows&&(armed||arming))send({type:'arm',value:false})
+    if(!windows&&armed&&snap?.host?.enabled)send({type:'host',key:'clear'})
+    armed=arming=false;tracker.reset();refreshButtons()
+  }
+  function winSoundOn(){return !!(snap?.fx||snap?.music||snap?.host?.enabled)}
   function refreshButtons(){
+    if(windows){
+      const demo=snap?.demo||snap?.sample
+      const live=snap&&!demo&&!snap.paused&&snap.speed===1
+      const sound=winSoundOn()
+      text('winAudio',sound?'全部静音':'开启声音')
+      text('winAudioState',sound?[snap.fx&&'音效',snap.music&&'轻音乐',snap.host?.enabled&&'三人主持'].filter(Boolean).join(' · ')+' 已开启':'音效、轻音乐和三人主持')
+      $('winAudio').disabled=!snap
+      $('winAudio').setAttribute('aria-pressed',String(sound))
+      text('sourceState',picking?'连接中':source?'已连接':'未连接')
+      text('receipt',armed?'已联动':arming?'开启中':'仅预览')
+      text('arm',armed?'暂停触发':arming?'取消开启':demo?'请先结束演练':snap?.paused?'请先继续课堂':snap&&snap.speed!==1?'请先恢复正常速度':'开启触发')
+      $('readerDot').className=armed?'on':source||picking?'warm':''
+      $('arm').disabled=!source||(!live&&!armed&&!arming)
+      $('stop').disabled=!source&&!picking
+      $('pick').disabled=!snap||!!demo||picking||!!source
+      $('confirmGifts').disabled=armed||arming
+      return
+    }
     thanks.render()
     text('arm',armed?'暂停触发':snap?.demo?'清空演练并开启触发':'开启触发')
     text('receipt',armed?'已联动':'仅预览')
@@ -672,14 +723,17 @@ export function createDesk(where,send,native,standalone,reader=null){
     let current=showRows(packet)
     let added=tracker.observe(current,packet.t,armed&&!sampleMode&&!standalone?packet.thanksFrame:null)
     if(!armed&&!sampleMode){refreshButtons();return}
+    deliver(added)
+  }
+  function deliver(added){
     let data=[]
     for(let r of added){
-      if(r.avatarBox&&imageFrame&&$('withAvatars').checked&&(r.gift===HEART||r.type==='review')){
+      if(r.avatarBox&&imageFrame&&$('withAvatars').checked&&(r.type==='gift'||r.type==='review')){
         r.avatar=encodeAvatar(off,r.avatarBox)
       }
       if(r.type==='review'||r.type==='gift'&&!sampleMode&&$('confirmGifts').checked){
         if(review.length<300){review.unshift(r);refreshReview();say('收到待核对礼物，请看「记录」')}
-        else{disarm();say('待核对记录已满，已暂停联动，请先处理记录')}
+        else{disarm();say('待核对记录已满，已暂停联动，请先处理记录');break}
       }else{
         data.push({type:r.type,source:r.source,thanksFrame:r.thanksFrame,liveQuestion:armed&&!sampleMode&&!!snap?.host?.cloud&&r.source==='chat'&&r.q>=.65,name:r.name,gift:r.gift,text:r.text,count:r.count,avatar:r.avatar})
         analytics.unshift({text:format(r),kind:'ok',clock:sampleMode?'样本':r.source==='gift'?'礼物':'评论'});analytics.length=Math.min(100,analytics.length)
@@ -691,6 +745,7 @@ export function createDesk(where,send,native,standalone,reader=null){
   }
   function clearSource(sendStop=true){
     if(sendStop)native({type:'stop'})
+    if(windows)winRows=[]
     picking=false;clearCrop()
     if(hold){clearInterval(hold);hold=0}
     previewKey++;sampleMode='';source='';frozen=false;templateMode=false;bx=null;thumb=null;latest=null;seen=0
@@ -812,10 +867,25 @@ export function createDesk(where,send,native,standalone,reader=null){
         if(!snap.demo&&(snap.people.length>snap.guests||snap.queue.length||snap.giftTotal||review.length||snap.hasPic||armed||source))ask('使用离线样本自测？','将结束当前窗口识别、清空本场，改用两位模拟同学进行测试。','开始自测',startSample)
         else startSample()
         break
-      case 'pick':clearSource();if(snap.sample)switchMode(false);picking=true;refreshButtons();native({type:'pick',layout:$('layout').value});break
+      case 'winAudio':{
+        if(!windows)break
+        const value=!winSoundOn()
+        send({type:'sound',key:'fx',value})
+        send({type:'sound',key:'music',value})
+        send({type:'host',key:'enabled',value})
+        break
+      }
+      case 'pick':clearSource(!windows);if(snap.sample)switchMode(false);picking=true;refreshButtons();native({type:'pick',layout:$('layout').value});break
       case 'crop':if(sourceKind==='manual'&&validCrop(cropBox)){const box={...cropBox};clearCrop();native({type:'crop',box})}break
       case 'stop':clearSource();say('已停止读取，舞台继续运行');break
       case 'arm':
+        if(windows){
+          if(armed||arming){disarm();break}
+          arming=true;refreshButtons()
+          text('sourceIntro','正在跳过已有消息…')
+          send({type:'arm',value:true})
+          break
+        }
         if(armed){disarm();say('已切换到仅预览');return}
         if(!latest||!source||sampleMode||source==='样本结束'){say('请先选择正在更新的互动窗口');return}
         if(snap.demo||snap.sample)switchMode(false)
@@ -843,7 +913,23 @@ export function createDesk(where,send,native,standalone,reader=null){
     }
   })
   return function receive(e){
-    if(e.type==='probe'&&window.SchoolProbe)startSample()
+    if(windows&&e.type==='winStatus'){
+      picking=!!e.retrying
+      source=e.connected?'直播伴侣':''
+      armed=!!source&&!!e.armed
+      arming=false
+      text('sourceIntro',e.message)
+      refreshButtons()
+    }else if(windows&&e.type==='winEvents'){
+      if(!source)return
+      const live=armed&&e.armed
+      for(const r of e.events)winRows.unshift({text:format(r),clock:live?'联动':'预览',kind:r.type==='review'?'warn':'info'})
+      winRows=winRows.slice(0,8)
+      events('readings',winRows)
+      if(live)deliver(e.events)
+      text('sampleRate','已触发 '+scanCount+' 条')
+    }
+    else if(e.type==='probe'&&window.SchoolProbe)startSample()
     else if(e.type==='thanksStatus'||e.type==='thanksPreview')thanks.receive(e)
     else if(e.type==='state')render(e.state)
     else if(e.type==='toast')say(e.text,4500)

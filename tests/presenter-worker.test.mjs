@@ -93,7 +93,7 @@ async function lines(env,packets){
 
 test('标准输入输出逐行应答，默认桌面路径使用通用主持，关闭管道前完成最后一句',async t=>{
   const {home}=fixture(t)
-  const [host,bear,bad,last]=await lines({HOME:home},[probe(1),probe(2,'一二'),'无效请求',speak(3)])
+  const [host,bear,bad,last]=await lines({HOME:home,USERPROFILE:home},[probe(1),probe(2,'一二'),'无效请求',speak(3)])
   assert.deepEqual([host.id,host.op,host.ok,host.mode],[1,'probe',true,'demo'])
   assert.match(host.msg,/通用/)
   assert.equal(bear.mode,'bears');assert.ok(bear.ok)

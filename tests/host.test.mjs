@@ -103,7 +103,7 @@ test('只记录时仅致谢，真实开演才解说，连击不重复插话',()=
   let g
   const event=e=>h.event(e,g)
   g=new SchoolClass({notify:event,onReceipt:event})
-  g.gift('雪松','热气球');tick()
+  event({type:'receipt',kind:'principal',name:'雪松',only:true});tick()
   assert.match(h.caption.text,/谢谢雪松/);assert.doesNotMatch(h.caption.text,/校长/)
   h.reset()
   g.gift('小满','小心心');tick();assert.match(h.caption.text,/小满.*小心心/)
@@ -115,6 +115,16 @@ test('只记录时仅致谢，真实开演才解说，连击不重复插话',()=
   g.gift('小满','棒棒糖',2);g.gift('小满','热气球')
   assert.equal(h.snapshot().pending,before)
   assert.equal(g.giftQueue.length,1)
+})
+test('通用礼物按入座和等候状态致谢，主持人不读外部礼物名',()=>{
+  for(const [wait,owned,expected] of [[false,false,'入座'],[true,false,'等候'],[false,true,'原来的座位']]){
+    const {h,tick,enable}=make();enable()
+    h.event({type:'receipt',kind:'other',title:'外部名称',name:'小鹿',wait,owned,only:wait},{})
+    tick()
+    assert.match(h.caption.text,/谢谢小鹿的礼物/)
+    assert.ok(h.caption.text.includes(expected))
+    assert.doesNotMatch(h.caption.text,/外部名称/)
+  }
 })
 test('语音失败保留字幕，主动关闭丢弃合成及迟到的回调',()=>{
   const {h,tick,sent,enable}=make(true);enable()

@@ -91,12 +91,13 @@ assert.deepEqual(events,[
   ['小满','鼓掌',1]
 ])
 g.tick(9)
-assert.equal(g.count,campus?2:0)
+assert.equal(g.count,2)
 assert.equal(g.giftTotal,4);assert.equal(g.applause,1)
 if(campus){
   assert.equal(g.match('小鹿').hearts,3);assert.equal(g.match('小满').hearts,1)
   assert.equal(g.receipts.get('小心心'),4)
 }else{
+  assert.equal(g.match('小鹿').hearts,0);assert.equal(g.match('小满').hearts,0)
   assert.equal(g.receipts.get('抖音'),3);assert.equal(g.receipts.get('玫瑰'),1)
   assert.equal(g.next.size,0)
 }

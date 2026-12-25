@@ -7,19 +7,21 @@ import {lessons} from '../src/showcase.mjs'
 import {room} from './classroom.mjs'
 const frontGifts=[['加油鸭','duck'],['墨镜','glasses'],['天鹅之梦','swan'],['热气球','principal']]
 
-test('同一昵称先领熊再送礼，走到座位才开始表演，弹幕和近似昵称不能代送',()=>{
+test('相似昵称分别入座，走到座位才开始各自的表演，弹幕不能代送',()=>{
   const g=new SchoolClass()
   for(const name of ['星星','星星糖'])assert.ok(g.handle(parseRow(name+' 送出 小心心 ×1','gift')))
   assert.ok(!g.handle({type:'gift',source:'chat',name:'星星',gift:'抖音'}))
   assert.ok(g.handle(parseRow('星 送出 抖音 ×1','gift')))
-  assert.equal(g.giftQueue.length,0);assert.equal(g.giftFx,null)
+  assert.equal(g.giftQueue.length,1);assert.equal(g.giftFx,null)
   assert.ok(g.handle(parseRow('星星 送出 抖音 ×5','gift')))
-  assert.equal(g.giftFx,null);assert.equal(g.snapshot().pendingGifts,1)
+  assert.equal(g.giftFx,null);assert.equal(g.snapshot().pendingGifts,2)
+  g.tick(5)
+  assert.equal(g.giftFx.id,'星');assert.equal(g.giftFx.count,1)
   g.tick(5)
   assert.ok(g.atSeat(g.players.get('星星')))
   assert.equal(g.giftFx.id,'星星');assert.equal(g.giftFx.kind,'douyin')
   assert.equal(g.giftFx.count,5);assert.equal(g.snapshot().pendingGifts,0)
-  assert.equal(g.count,2);assert.equal(g.next.size,0)
+  assert.equal(g.count,3);assert.equal(g.next.size,0)
 })
 
 test('加油鸭由已领熊同学触发，12 秒内连送只表演一次，欢呼不改原有成绩',()=>{
@@ -28,7 +30,7 @@ test('加油鸭由已领熊同学触发，12 秒内连送只表演一次，欢�
   g.lastQuiz=3
   const before=()=>g.list().map(o=>[o.key,o.name,o.seat,o.look,o.suit,o.stars,o.mischief,o.avatar])
   const original=before()
-  assert.ok(g.handle(parseRow('旁听生 送出 加油鸭 ×1','gift')))
+  assert.ok(!g.handle({name:'旁听生',type:'gift',source:'chat',gift:'加油鸭',count:1}))
   assert.equal(g.count,4);assert.equal(g.giftFx,null)
   assert.equal(g.handle({name:p.name,text:'加油鸭'}),false)
   assert.ok(g.handle(parseRow(p.name+' 送出了 加油鸭 ×1','gift')))
@@ -51,7 +53,7 @@ test('加油鸭由已领熊同学触发，12 秒内连送只表演一次，欢�
   assert.equal(g.giftFx,null)
   assert.equal(events.filter(e=>e==='basket').length,1)
   assert.equal(events.filter(e=>e==='giftFx').length,1)
-  assert.equal(g.receipts.get('加油鸭'),5)
+  assert.equal(g.receipts.get('加油鸭'),4)
   assert.equal(g.applause,0)
   assert.deepEqual(before(),original)
 })

@@ -5,7 +5,8 @@ import {rehearsalPage} from './mock.mjs'
 
 const mount=document.querySelector('#mount')
 const role=window.SchoolRole||'standalone'
-const native=e=>window.webkit?.messageHandlers.schoolbridge.postMessage(JSON.parse(JSON.stringify(e)))
+const win=window.SchoolWindows && window.chrome?.webview
+const native=e=>win?win.postMessage(e):window.webkit?.messageHandlers.schoolbridge.postMessage(JSON.parse(JSON.stringify(e)))
 function toggleStage(){
   document.body.classList.remove('openDesk')
   document.body.classList.toggle('justStage')
@@ -56,6 +57,7 @@ try{
     const view=container('stage')
     game=createStage(view,e=>solo?desk?.(e):native(e),!solo)
     if(!solo)view.ondblclick=()=>native({type:'showDesk'})
+    if(win)view.onmousedown=e=>{if(e.button===0&&e.detail===1)native({type:'drag'})}
   }
   if(role!=='stage'){
     if(solo)reader=browserReader(e=>desk(e))
@@ -77,6 +79,7 @@ try{
     game.command({type:'ping'})
   }else{
     window.schoolReceive=e=>role==='desk'?desk(e):game.command(e)
+    if(win)win.addEventListener('message',e=>window.schoolReceive(e.data))
     if(role==='stage'&&window.SchoolProbe)window.schoolRender=(t,start,format)=>game.exportAt(t,start,format)
     native({type:'ready'})
   }

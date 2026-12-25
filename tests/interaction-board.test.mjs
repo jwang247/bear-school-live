@@ -38,7 +38,11 @@ function board(t){
     const m=live.getTransform()
     const left=m.a*x+m.c*y+m.e,top=m.b*x+m.d*y+m.f
     if(top>BOARD_TOP)assert.ok(!headings.includes(text),where+' 互动标题仍在底部')
-    if(left<90||left>810||top<116||top>279)return
+    if(top>BOARD_TOP&&top<1290){
+      assert.equal(text,'任何礼物都可以入座',where+' 字幕与入座提示重叠')
+      assert.equal(left,450)
+      assert.match(live.font,/\b[5-9]\dpx\b/)
+    }else if(left<90||left>810||top<116||top>279)return
     // Substitute one unique pixel inside each label. A clip, shutter flash,
     // postcard or transition drawn over it will remove or change that pixel.
     const dx=live.textAlign==='center'?0:live.textAlign==='right'?-4:4
@@ -77,7 +81,10 @@ function board(t){
       for(const row of actual)assert.ok(visible(row),where+' 遮挡 '+row.text)
       return expected
     }
-    const giftCells=rows.filter(r=>r.y>=200)
+    const banner=rows.filter(r=>r.y>BOARD_TOP)
+    assert.equal(banner.length,1,where+' 缺少常驻入座提示')
+    assert.ok(visible(banner[0]),where+' 入座提示被遮挡')
+    const giftCells=rows.filter(r=>r.y>=200&&r.y<BOARD_TOP)
     for(const {text} of giftCells)assert.doesNotMatch(text,/^\d+$/,where+' 礼物格出现裸价 '+text)
     const giftIndex=Math.floor((g.time+1e-6)/GIFT_SECONDS_PER_PAGE)%giftPages.length
     const gift=checkPage(giftCells,'礼物互动',giftPages[giftIndex],(giftIndex+1)+'/2')

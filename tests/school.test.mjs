@@ -61,6 +61,22 @@ test('连击不播放旧效果且不重复欢迎',()=>{
   assert.equal(ev.filter(e=>e.type==='join').length,1)
   assert.equal(ev.filter(e=>['reward','gift','show'].includes(e.type)).length,0)
 })
+test('课堂与演练均允许首送加油鸭入座，后来送小心心不再欢迎或重演',()=>{
+  for(const options of [{live:true},{demo:true},{sample:true},{}]){
+    const ev=[],g=new SchoolClass({...options,seed:327,notify:e=>ev.push(e)})
+    const n=g.count,name='测试同学'
+    assert.ok(g.gift(name,'加油鸭',2))
+    const p=g.match(name)
+    assert.equal(g.count,n+1);assert.equal(p.hearts,0)
+    assert.equal(g.giftFx,null);assert.equal(g.giftQueue[0].kind,'duck')
+    assert.ok(g.gift(name,'小心心',4));assert.equal(g.match(name),p);assert.equal(p.hearts,4)
+    assert.equal(g.giftTotal,6);assert.equal(g.count,n+1);assert.equal(g.next.size,0)
+    assert.equal(ev.filter(e=>e.type==='join'&&e.id===p.key).length,1)
+    g.tick(6)
+    assert.equal(g.giftFx?.kind,'duck');assert.equal(g.giftFx.id,p.key)
+    assert.equal(g.giftFx.count,2);assert.equal(g.giftQueue.length,0)
+  }
+})
 test('一分钟试播与实际课堂共用输入，按时完成抢答、点赞、巡查、交换、偷吃、颁奖、合影、下一班',()=>{
   const g=new SchoolClass({demo:true}),advance=showcase(g)
   const at=t=>{while(g.time+.1<t-1e-6)advance(.1);advance(t-g.time)}

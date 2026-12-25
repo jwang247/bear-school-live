@@ -23,7 +23,7 @@ function checkClass(g,viewers=0){
     if(p.guest){
       assert.ok(Number.isInteger(p.badge))
       assert.equal(p.hearts,0)
-    }else assert.ok(p.hearts>0)
+    }else assert.ok(Number.isInteger(p.hearts)&&p.hearts>=0)
   }
   return guests
 }
@@ -149,6 +149,22 @@ test('真人可按昵称邀请虚拟同学换位，虚拟同学回应后双方�
   checkClass(g,1)
 })
 
+test('加油鸭可为与虚拟同学同名的观众领熊，打篮球和心心只归真人',()=>{
+  const g=new SchoolClass({live:true,seed:120})
+  const [guest]=checkClass(g),{name,seat}=guest
+  assert.ok(g.gift(name,'加油鸭',2))
+  const viewer=g.match(name)
+  assert.ok(viewer&&!viewer.guest)
+  assert.equal(viewer.hearts,0);assert.equal(g.spots[seat],guest)
+  assert.notEqual(guest.name,name)
+  assert.equal(g.giftFx,null);assert.equal(g.giftQueue.length,1)
+  g.tick(6)
+  assert.equal(g.giftFx.kind,'duck');assert.equal(g.giftFx.id,viewer.key)
+  assert.ok(g.gift(name,HEART,3));assert.equal(viewer.hearts,3);assert.equal(guest.hearts,0)
+  assert.equal(g.giftTotal,5);assert.equal(g.next.size,0)
+  checkClass(g,1)
+})
+
 test('四位虚拟同学占用四席，26 位真人满班，下一位排到新班且不重复记账',()=>{
   const g=new SchoolClass({live:true})
   checkClass(g)
@@ -163,4 +179,20 @@ test('四位虚拟同学占用四席，26 位真人满班，下一位排到新�
   assert.ok(viewer&&!viewer.guest);assert.equal(viewer.hearts,3)
   assert.equal(g.next.size,0);assert.equal(g.giftTotal,29)
   assert.equal(g.receipts.get(HEART),29)
+})
+
+test('三列教室坐满 26 位非小心心入场的观众后，候补连送只占一席且不补演',()=>{
+  const g=new SchoolClass({live:true,seed:628})
+  for(let i=0;i<26;i++)assert.ok(g.gift('观众'+i,'纸风车',2))
+  checkClass(g,26);assert.equal(g.count,30)
+  assert.ok(g.list().every(p=>p.hearts===0))
+  assert.ok(g.gift('候补同学','加油鸭',2))
+  assert.ok(g.gift('候补同学','啤酒',3))
+  assert.deepEqual(g.snapshot().queue,['候补同学'])
+  nextClass(g);g.tick(7);checkClass(g,1)
+  const p=g.match('候补同学')
+  assert.ok(p&&!p.guest);assert.equal(p.hearts,0)
+  assert.equal(g.giftFx,null);assert.deepEqual(g.giftQueue,[])
+  assert.deepEqual(g.snapshot().receipts,{'纸风车':52,'加油鸭':2,'啤酒':3})
+  assert.equal(g.giftTotal,57)
 })

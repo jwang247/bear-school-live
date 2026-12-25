@@ -11,7 +11,7 @@ const effects={'小心心':'领取昵称小熊','抖音':'课桌蹦迪','啤酒'
 const removed=['入座','1','上课','入园','加入','入班','报到','报道','预约','留座','拍拍同桌','拍同桌','说悄悄话','悄悄话','击掌','取消邀请','一二加油','布布加油','给一二加油','给布布加油','我是哪队','哪队领先','参加','加入活动','上车','起飞','点名 同学1','敬礼',
   '举手','到','加油','跳','纸飞机','飞纸飞机','扔纸飞机','捣蛋','打小报告','告状','一二','布布','离座','下课','离开']
 
-test('只保留指定十二种与指定钻数，不给心心起模糊别名',()=>{
+test('特效清单保留指定十二种与指定钻数，不给心心起模糊别名',()=>{
   assert.deepEqual(Object.fromEntries(GIFTS.map(a=>[a[0],a[4]])),prices)
   assert.equal(GIFTS.length,12);assert.equal(new Set(GIFTS.map(a=>a[1])).size,12)
   for(const [name,id,desc,icon,price] of GIFTS){
@@ -24,19 +24,32 @@ test('只保留指定十二种与指定钻数，不给心心起模糊别名',()=
   for(let [raw,canon] of [['爱你哟','爱你呦'],['大啤酒','啤酒'],['THUG LIFE','墨镜'],['天鹅之夢','天鹅之梦']])assert.equal(giftInfo(raw)[0],canon)
   for(const other of ['人气票','跑车','礼花筒','一束花开','一起恰火锅','天鹅湖','小心心儿','小心心礼物','小红心','心心','爱心','玫瑰花园'])assert.equal(giftInfo(other),undefined)
 })
-test('原礼物和旧别名只进入核对，弹幕无法冒充热气球和天鹅之梦',()=>{
+test('未识别的文字先核对，确认后的清单外礼物能领熊但没有特效，弹幕不能冒充礼物',()=>{
   const g=room(1),p=g.spots[0]
   for(const title of ['闪耀星辰','闪耀星晨']){
     assert.equal(giftInfo(title),undefined)
-    const row=parseRow(p.name+' 送出 '+title+' ×1','gift')
+    const row=parseRow('待核对 送出 '+title+' ×1','gift')
     assert.equal(row.type,'review')
-    assert.ok(!g.handle(row));assert.ok(!g.gift(p.name,title))
+    assert.ok(!g.handle(row));assert.equal(g.match('待核对'),null)
   }
-  for(const title of ['热气球','天鹅之梦']){
-    assert.ok(!g.handle({type:'gift',source:'chat',name:p.name,gift:title}))
+  for(const title of ['热气球','天鹅之梦','闪耀星辰','加油鸭']){
+    assert.ok(!g.handle({type:'gift',source:'chat',name:'路过',gift:title}))
     assert.equal(parseRow(p.name+' 送出 '+title+' ×1','chat'),null)
   }
-  assert.equal(g.giftFx,null);assert.equal(g.giftTotal,1)
+  assert.equal(g.giftFx,null);assert.equal(g.giftTotal,1);assert.equal(g.count,1)
+  assert.ok(g.gift('已核对','闪耀星辰',2))
+  assert.ok(g.handle({type:'gift',source:'gift',name:'已核对',gift:'纸风车',count:3}))
+  assert.equal(g.count,2);assert.equal(g.match('已核对').hearts,0)
+  assert.deepEqual(g.snapshot().receipts,{'小心心':1,'闪耀星辰':2,'纸风车':3})
+  assert.equal(g.giftTotal,6);assert.equal(g.giftFx,null);assert.deepEqual(g.giftQueue,[])
+})
+test('缺失、占位、带份数或混入其他字段的礼物名称不能建熊或记账',()=>{
+  const g=new SchoolClass()
+  for(const title of [null,undefined,0,'','   ','未知礼物','图标未识别','礼物图标','×3','连击X99','123','纸风车×3','路过：纸风车','<未知>','风'.repeat(29)]){
+    assert.equal(g.gift('路人',title),false,String(title))
+  }
+  assert.equal(g.count,0);assert.equal(g.next.size,0);assert.equal(g.giftTotal,0)
+  assert.deepEqual(g.giftLog,[]);assert.equal(g.receipts.size,0)
 })
 test('被删内容不从弹幕、老事件、控场或模糊后缀恢复',()=>{
   const g=room(4),p=g.spots[1]
@@ -68,28 +81,52 @@ test('所有可解析弹幕、答对题、关注、点赞、伪装成礼物的�
   assert.equal(g.quiz.resolved,false);assert.equal(g.count,1)
   assert.ok(g.handle({name:'学生',text:'香蕉'}))
 })
-test('未领熊、等候中、结算时送礼均只记录',()=>{
-  const g=room(2),p=g.spots[0],start=structuredClone(p),events=[]
-  g.notify=e=>events.push(e)
-  for(const [title] of GIFTS.slice(1)){
+test('十二种清单礼物都能首次入座，落座后才表演，连送不重占座位',()=>{
+  for(const [title,kind] of GIFTS){
+    const g=room(2),p=g.spots[0],start=structuredClone(p),events=[]
+    g.notify=e=>events.push(e)
     assert.ok(g.gift('路人',title,7))
-    assert.equal(g.receipts.get(title),7);assert.match(g.history[0].text,/仅记录/)
+    const viewer=g.match('路人')
+    assert.equal(g.count,3);assert.equal(g.next.size,0);assert.equal(g.giftTotal,9)
+    assert.equal(viewer.hearts,kind==='heart'?7:0);assert.match(g.giftLog[0].text,/入座/)
+    assert.equal(g.atSeat(viewer),false);assert.equal(g.giftFx,null)
     assert.deepEqual(p,start)
+    const effect=!!GIFT_SECONDS[kind]
+    assert.equal(g.giftQueue.length,effect?1:0)
+    assert.ok(g.gift('路人',title,2));assert.equal(g.match('路人'),viewer)
+    assert.equal(g.receipts.get(title),kind==='heart'?11:9)
+    assert.equal(g.giftTotal,11);assert.equal(g.count,3)
+    assert.equal(viewer.hearts,kind==='heart'?9:0)
+    assert.equal(events.filter(e=>e.type==='join').length,1)
+    assert.equal(g.giftQueue.length,effect?1:0)
+    for(let n=0;n<180&&!g.giftFx;n++)g.tick(.05)
+    assert.equal(events.filter(e=>e.type==='giftFx').length,effect?1:0)
+    assert.deepEqual(g.giftQueue,[])
+    if(effect){
+      assert.equal(g.giftFx.kind,kind);assert.equal(g.giftFx.id,viewer.key)
+      assert.equal(g.giftFx.count,9)
+    }else assert.equal(g.giftFx,null)
   }
-  assert.equal(g.count,2);assert.equal(g.giftTotal,79);assert.equal(g.next.size,0)
-  assert.deepEqual(events,[]);assert.equal(g.giftFx,null);assert.deepEqual(g.giftQueue,[])
-  g.advance();for(const [title] of GIFTS.slice(1))g.gift(p.name,title)
+})
+test('满班、结算时送礼保留一个候补名额，候补期间的表演不延后执行',()=>{
+  const g=room(2),p=g.spots[0]
+  g.advance()
+  for(const [title] of GIFTS.slice(1))assert.ok(g.gift(p.name,title))
+  assert.deepEqual(g.snapshot().queue,[p.name])
   assert.equal(g.giftFx,null);assert.deepEqual(g.giftQueue,[])
   g.advance();g.advance();g.advance()
-  assert.equal(g.count,0);assert.equal(g.giftTotal,90);assert.ok(g.standby)
+  assert.equal(g.count,1);assert.equal(g.giftTotal,13);assert.equal(g.match(p.name).hearts,0)
+  assert.equal(g.giftFx,null);assert.deepEqual(g.giftQueue,[])
   const full=room(30)
-  full.gift('候场','小心心')
   for(const [title] of GIFTS.slice(1)){
-    full.gift('候场',title)
+    assert.ok(full.gift('候场',title,7))
+    assert.equal(full.receipts.get(title),7);assert.deepEqual(full.snapshot().queue,['候场'])
     assert.equal(full.giftFx,null);assert.match(full.giftLog[0].text,/尚在等候/)
   }
+  assert.ok(full.gift('候场','小心心',2));assert.equal(full.giftTotal,109)
   full.leave(full.spots[0]);full.tick(6)
-  assert.ok(full.match('候场'));assert.equal(full.giftFx,null)
+  assert.equal(full.match('候场').hearts,2);assert.equal(full.giftFx,null)
+  assert.deepEqual(full.giftQueue,[]);assert.equal(full.giftTotal,109)
 })
 test('只处理礼物分区，低置信度、错字、未知图标、错误份数先核对',()=>{
   const list=new WatchList(),g=new SchoolClass()
@@ -130,7 +167,7 @@ test('连续 117 个不同昵称送心，每位拿到一只且不会自动续班
   assert.equal(g.count,0);assert.equal(g.next.size,0);assert.equal(new Set(seen).size,117)
   assert.deepEqual(seen,Array.from({length:117},(_,i)=>'同学'+i))
 })
-test('礼物演练顺序与清单一致，只有小心心领熊，演练不能进入真实课堂',()=>{
+test('礼物演练顺序与清单一致，已有小熊不重复占座，演练不能进入真实课堂',()=>{
   assert.throws(()=>lessons(new SchoolClass()))
   const events=[],g=new SchoolClass({demo:true}),play=lessons(g)
   g.notify=e=>events.push(e)

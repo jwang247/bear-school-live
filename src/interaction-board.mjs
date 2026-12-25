@@ -109,6 +109,25 @@ function presenterLine(voice){
 
 export function interactionBoard(tools){
   const {ctx,box,poly,line,circle,star,label,avatar,tint,holly,glimmer,book,cloud,snowCrystal}=tools
+  function admissionBanner(){
+    // Keep the rule inside the same portrait crop as the gift rail.
+    for(const side of [-1,1]){
+      const x=450+side*345
+      poly([x,1212,x+side*62,1212,x+side*44,1246,x+side*62,1278,x,1278],berry,gold,3)
+    }
+    box(98,1203,704,84,24,'#062d2e')
+    box(98,1198,704,84,24,tint('#d82e3e','#9d1428',1198,84),gold,4)
+    box(105,1205,690,70,18,null,'#fff0ac88',1.5)
+    for(const x of [150,750]){
+      star(x-26,1224,8,gold,null,4)
+      star(x+26,1252,7,cream,null,4)
+      for(const side of [-1,1])line([x,1231,x+side*9,1219,x+side*15,1224,x,1231],gold,4)
+      box(x-17,1235,34,26,4,cream)
+      box(x-20,1230,40,10,3,gold)
+      box(x-4,1230,8,31,1,'#ed5643')
+    }
+    label('任何礼物都可以入座',450,1240,56,'#fff7c8','center',520,900,'#89122a',4)
+  }
   function captions(hud,g,scene){
     const voice=hud.captions&&hud.hostCaption
     const speaking=hud.captions&&g.dialog?.until>g.time
@@ -160,7 +179,7 @@ export function interactionBoard(tools){
     }
     c.restore()
   }
-  // Leave the lower area quiet for viewer comments, close-ups and camera.
+  // Reserve the bottom corners from y=1411 for the close-up and camera.
   function floor(hud,g,t,scene){
     const c=ctx();c.save()
     box(0,BOARD_TOP,900,1600-BOARD_TOP,0,tint('#145347','#0b3535',BOARD_TOP,419))
@@ -177,11 +196,14 @@ export function interactionBoard(tools){
       if(i%3===0)snowCrystal(x,y,14+(i%5)*2,i*.13,'#ffedb51a')
       else star(x,y,4+i%8,'#ffe1982e',null,4,.3)
     }
+    admissionBanner()
+    c.save();c.translate(0,98)
     for(const side of [-1,1]){
       holly(450+side*398,1220,.93,side*.18)
       for(let i=0;i<3;i++)circle(450+side*(365-i*10),1220,2.3-i*.35,'#fce6ab85')
     }
     captions(hud,g,scene)
+    c.restore()
     if(hud.liveSlot)cameraSlot()
     for(let i=0;i<26;i++){
       const x=i*36,l=.82+.15*Math.sin(t*2.5+i*Math.PI*.63)

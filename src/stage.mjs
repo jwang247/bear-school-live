@@ -3,7 +3,7 @@ import {acceptedThanks} from './public-thanks.mjs'
 import {SchoolClass} from './engine.mjs'
 import {World} from './models.mjs'
 import {HUD} from './paint.mjs'
-import {SoundBoard} from './sound.mjs'
+import {SoundBoard,windowsOutput} from './sound.mjs'
 import {showcase,lessons} from './showcase.mjs'
 import {titleStyles,DEFAULT_TITLE_STYLE} from './title-styles.mjs'
 export function createStage(root,report,embedded=false){
@@ -16,6 +16,7 @@ export function createStage(root,report,embedded=false){
   let events=[],game=null,paused=false,speed=1,last=0,lastReport=-1000,fps=0,frames=0,windowStart=performance.now()
   let lastPic=null,auto=false,quality=1.2,sequence=0,takePicAt=0,runNumber=0
   const presenter=new ClassroomHost({post:embedded?m=>report({type:'presenter',...m}):null,player:new HostPlayer()})
+  if(window.SchoolWindows)windowsOutput(sound,presenter).catch(()=>report({type:'error',message:'无法连接课堂混音器，请检查 WebView2 和 pcm-worklet.js。'}))
   let reel=null,teach=true
   function incoming(e){
     if(presenter.enabled&&e?.type==='chat'&&question(e.text))
@@ -172,7 +173,7 @@ export function createStage(root,report,embedded=false){
       // advancing the class or running export and sound callbacks again.
       hud.draw(game,game.time,events);paintMirror()
     }
-    sound.update(paused)
+    sound.update(paused,!!presenter.caption)
     if(ts-windowStart>=1300){fps=Math.round(frames*1000/(ts-windowStart));frames=0;windowStart=ts}
     if(ts-lastReport>=420){lastReport=ts;report({type:'state',state:info()})}
   }

@@ -26,6 +26,23 @@ export function cueTrack(){
     return k
   }
 }
+// WebView2 renders in another process. Mix voices, bells and background music
+// on a single clock and send only the final stereo samples to the native app.
+export async function windowsOutput(sound,presenter){
+  const context=new AudioContext({sampleRate:48000,latencyHint:'interactive'})
+  sound.output=context.createGain()
+  presenter.player.output=context.createGain()
+  await context.audioWorklet.addModule('pcm-worklet.js')
+  const mixer=new AudioWorkletNode(context,'school-mixer',{channelCount:2,channelCountMode:'explicit'})
+  mixer.port.onmessage=e=>{
+    if(sound.suspended||(!sound.music&&!sound.fx&&!presenter.enabled))return
+    const data=btoa(String.fromCharCode(...new Uint8Array(e.data)))
+    window.chrome.webview.postMessage('pcm '+data)
+  }
+  sound.output.connect(mixer)
+  presenter.player.output.connect(mixer)
+  mixer.connect(context.destination)
+}
 export class SoundBoard{
   constructor(){
     this.fx=false;this.music=false;this.suspended=false
@@ -48,14 +65,14 @@ export class SoundBoard{
       return
     }
     try{
-      this.ctx??=new AudioContext()
+      this.ctx??=this.output?.context??new AudioContext()
       if(!this.suspended)await this.ctx.resume()
       const data=await this.load(k)
       if(!this[k])return
       if(k==='music'&&!this.loop){
         const source=this.loop=this.ctx.createBufferSource(),gain=this.ctx.createGain()
         source.buffer=data;source.loop=true;gain.gain.value=.37
-        source.connect(gain).connect(this.ctx.destination);source.start()
+        source.connect(gain).connect(this.output??this.ctx.destination);source.start()
       }
       if(k==='fx'){this.data=data;this.fire('tinkle')}
     }catch(error){
@@ -72,16 +89,21 @@ export class SoundBoard{
     gain.gain.linearRampToValueAtTime(volume,now+.006)
     gain.gain.setValueAtTime(volume,now+len-.09)
     gain.gain.linearRampToValueAtTime(0,now+len)
-    source.connect(gain).connect(ctx.destination)
+    source.connect(gain).connect(this.output??ctx.destination)
     this.playing.add(source);source.onended=()=>{this.playing.delete(source);source.disconnect();gain.disconnect()}
     source.start(now,at,len)
   }
   play(e){if(this.fx&&!this.suspended&&this.ctx)this.fire(this.select(e,this.ctx.currentTime))}
-  update(paused){
+  update(paused,speaking=false){
+    if(this.output&&this.speaking!==speaking){
+      this.speaking=speaking
+      this.output.gain.setTargetAtTime(speaking?.36:1,this.output.context.currentTime,speaking?.035:.2)
+    }
     if(paused===this.suspended)return
     this.suspended=paused
-    if(!this.ctx)return
-    if(paused)this.ctx.suspend()
-    else if(this.music||this.fx)this.ctx.resume()
+    const ctx=this.output?.context??this.ctx
+    if(!ctx)return
+    if(paused)ctx.suspend()
+    else if(this.output||this.music||this.fx)ctx.resume()
   }
 }

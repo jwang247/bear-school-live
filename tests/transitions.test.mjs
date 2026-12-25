@@ -29,14 +29,17 @@ test('申请与答题各自计时，申请过期不交换',()=>{
   g.tick(45);assert.equal(g.invitations.size,1)
   g.tick(15.1);assert.equal(g.invitations.size,0);assert.equal(a.seat,0);assert.equal(b.seat,2)
 })
-test('本班最后五秒，只有还没入座的小心心会等下一班，其他礼物只记数',()=>{
+test('最后五秒和结算期间的新观众不论礼物种类都按次序等候，不补演或自动续座',()=>{
   const g=setup(2),p=g.spots[0]
   g.tick(235);g.gift(p.name,'小心心',8);g.gift('末班','小心心')
   g.gift('路过','棒棒糖',4);g.gift(p.name,'啤酒')
-  assert.deepEqual(g.snapshot().queue,['末班']);assert.equal(p.stars,0);assert.equal(p.trouble,null)
-  g.advance();g.gift('结算','小心心');g.advance();g.gift('合影','小心心');g.advance();g.gift('离场','小心心');g.advance()
-  assert.deepEqual(g.list().map(p=>p.name),['末班','结算','合影','离场'])
-  assert.equal(g.receipts.get('棒棒糖'),4)
+  assert.deepEqual(g.snapshot().queue,['末班','路过']);assert.equal(p.stars,0);assert.equal(p.trouble,null)
+  assert.equal(p.hearts,9);assert.equal(g.giftFx.kind,'beer')
+  g.advance();g.gift('结算','加油鸭');g.advance();g.gift('合影','小心心');g.advance();g.gift('离场','纸风车');g.advance()
+  assert.deepEqual(g.list().map(p=>p.name),['末班','路过','结算','合影','离场'])
+  assert.deepEqual(g.list().map(p=>p.hearts),[1,0,0,1,0])
+  assert.equal(g.receipts.get('棒棒糖'),4);assert.equal(g.giftTotal,19)
+  assert.equal(g.giftFx,null);assert.deepEqual(g.giftQueue,[])
 })
 test('整个教室没有空位时普通观众不能靠口令进入等候名单',()=>{
   const g=setup(30)

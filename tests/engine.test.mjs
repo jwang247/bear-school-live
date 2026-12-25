@@ -10,7 +10,7 @@ function consistent(g){
   for(let [id,p] of g.players){
     assert.equal(g.spots[p.seat],p);assert.equal(id,p.key);assert.ok(Number.isFinite(p.x+p.y))
     if(g.buddy(p))assert.equal(g.buddy(g.buddy(p)),p)
-    assert.ok(p.stars>=0&&p.mischief>=0&&p.hearts>=1)
+    assert.ok(p.stars>=0&&p.mischief>=0&&Number.isInteger(p.hearts)&&p.hearts>=0)
   }
   if(g.check)assert.ok(g.players.get(g.check.id))
 }
@@ -61,7 +61,10 @@ test('满座且有同名连击，未领到小熊的按顺序入场，已经在�
   g.advance();assert.equal(g.phase,'award')
   g.gift('蓝莓','鲜花',25);g.gift('山楂','小心心')
   g.advance();g.advance();g.advance()
-  assert.deepEqual(g.list().map(p=>p.name),['叶子','山楂']);assert.equal(g.next.size,0)
+  assert.deepEqual(g.list().map(p=>p.name),['叶子','蓝莓','山楂']);assert.equal(g.next.size,0)
+  assert.deepEqual(g.list().map(p=>p.hearts),[1,0,1])
+  assert.equal(g.receipts.get('鲜花'),25);assert.equal(g.receipts.get('小心心'),48)
+  assert.equal(g.giftFx,null);assert.deepEqual(g.giftQueue,[])
   assert.equal(g.giftTotal,73)
 })
 test('角色换装跨班保持，未操作的普通观众不会被虚构入座',()=>{
@@ -78,4 +81,5 @@ test('连续 120 场随机输入，玩家、检查对象、座位和余额保持
     consistent(g)
   }
   assert.ok(g.route>120)
+  assert.equal([...g.receipts.values()].reduce((a,b)=>a+b,0),g.giftTotal)
 })

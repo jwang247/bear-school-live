@@ -33,10 +33,11 @@ func startSelfTest(_ studio:Studio) {
         }
         guard type=="state",let snap=p["state"] as? Message else{return}
         if stage==0,let gifts=snap["receipts"] as? Message,gifts["天鹅之梦"] as? Int==1 {
-            guard let seats=snap["people"] as? [[Any]],seats.count==4,
-                  seats.allSatisfy({$0.count>9 && $0[9] as? Bool==true && $0[7] as? Int==0}),
+            guard let seats=snap["people"] as? [[Any]],seats.count==5,
+                  seats.filter({$0.count>9 && $0[9] as? Bool==true && $0[7] as? Int==0}).count==4,
+                  seats.contains(where:{$0.count>9 && $0[0] as? String=="雪梨" && $0[9] as? Bool==false && $0[7] as? Int==0}),
                   snap["standby"] as? Bool==false, snap["giftTotal"] as? Int==1 else{fail("unexpected guest class or free admission")}
-            report("PASS | four virtual pupils, countdown running, chat and other gifts did not admit viewers")
+            report("PASS | four virtual pupils, one gift admission, no chat admissions")
             stage=1
             s.toControl(["type":"probe"])
         }

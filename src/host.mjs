@@ -1,4 +1,4 @@
-import {parseCommand,tidy,clamp} from './rules.mjs'
+import {GIFTS,parseCommand,tidy,clamp} from './rules.mjs'
 import {giftLines,idleLines,localReply} from './host-lines.mjs'
 
 export const cast=['主持人','一二','布布']
@@ -219,14 +219,15 @@ export class ClassroomHost{
       const lines=giftLines(f.kind,name(g.players.get(f.id)),f.mate?name(g.players.get(f.mate)):'',variant(f.kind))
       this.enqueue('gift',lines,6,f.duration,[0,f.duration*.24,f.duration*.59])
     }else if(e.type==='receipt'){
-      const who=name(e)
-      if(e.kind==='heart'){
-        const recent='heart:'+e.name
+      // Read only catalogue names. A custom gift label comes from the live feed.
+      const who=name(e),gift=GIFTS.find(row=>row[1]===e.kind)?.[0]||'礼物'
+      if(e.kind==='heart'||e.kind==='other'||e.wait){
+        const recent='seat:'+e.name
         if(e.owned&&(this.seen.get(recent)||0)>this.now())return
         this.seen.set(recent,this.now()+8)
         const end=e.wait?'已经在等候名单里啦。':e.owned?'小熊还在原来的座位哦。':'你的昵称小熊入座啦！'
-        this.enqueue('heart',[[MC,'谢谢'+who+'的小心心，'+end]],4,9)
-      }else if(e.only)this.enqueue('thanks',[[MC,'谢谢'+who+'送来的'+e.title+'！']],4,8)
+        this.enqueue('thanks',[[MC,'谢谢'+who+'的'+gift+'，'+end]],4,9)
+      }else if(e.only)this.enqueue('thanks',[[MC,'谢谢'+who+'送来的'+gift+'！']],4,8)
     }else if(e.type==='host'&&e.canRead&&cast.includes(e.who)){
       // Replace the generic ambient hints with exchanges. Keep actual
       // verdicts in character and share commentary on student antics.
@@ -290,7 +291,8 @@ export class HostPlayer{
   unlock(volume){
     try{
       if(!this.ctx){
-        this.ctx=new AudioContext();this.gain=this.ctx.createGain();this.gain.connect(this.ctx.destination)
+        this.ctx=this.output?.context??new AudioContext()
+        this.gain=this.ctx.createGain();this.gain.connect(this.output??this.ctx.destination)
       }
       this.set(volume);this.ctx.resume().catch(()=>{})
     }catch{}

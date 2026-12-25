@@ -72,7 +72,7 @@ test('开启前的基线、旧连击、新礼物的重复帧和核对项均不�
   assert.ok(!read([review],'review2')[0].thanksFrame)
 })
 
-test('只有本班受理的直播礼物可回传一次性标识，补录、未领熊、等候、暂停和演练都不致谢',()=>{
+test('本班首份特效礼物和小心心可回传凭据，补录、待核对、等候、暂停和演练都不致谢',()=>{
   const out=[]
   let paused=false
   const make=opts=>new SchoolClass({...opts,seed:402,onReceipt:(e,id)=>{
@@ -81,20 +81,23 @@ test('只有本班受理的直播礼物可回传一次性标识，补录、未�
   }})
   let g=make({live:true})
   const panel=(name,what)=>g.handle({...gift(name,what),thanksID:'proof'})
-  panel('小满','墨镜')
+  assert.equal(g.handle({...gift('未核对','墨镜'),type:'review',thanksID:'fake'}),false)
+  assert.equal(g.match('未核对'),null)
   g.handle(gift('补录'))
   g.handle({...gift('普通'),source:undefined,thanksID:'fake'})
   assert.equal(out.length,0)
+  assert.ok(panel('小满','加油鸭'));assert.equal(g.match('小满').hearts,0)
   assert.ok(panel('小满','小心心'))
   assert.ok(panel('小满','墨镜'))
   assert.deepEqual(out.map(a=>[a.type,a.id,a.name,a.gift]),[
-    ['thanksReceipt','proof','小满','小心心'],['thanksReceipt','proof','小满','墨镜']])
+    ['thanksReceipt','proof','小满','加油鸭'],['thanksReceipt','proof','小满','小心心'],['thanksReceipt','proof','小满','墨镜']])
   paused=true;panel('小满','啤酒');paused=false
   for(let j=0;g.count<SEATS&&j<SEATS;j++)g.gift('同学'+j,'小心心')
   assert.ok(panel('等待','小心心'))
-  assert.ok(g.next.size)
+  assert.ok(panel('候场','加油鸭'))
+  assert.deepEqual(g.snapshot().queue,['等待','候场'])
   for(const opts of [{sample:true},{demo:true},{}]){g=make(opts);panel('新同学','小心心')}
-  assert.equal(out.length,2)
+  assert.equal(out.length,3)
 })
 
 test('检查和确认是两个独立动作，解除联动、换源和只预览不会提交内容',()=>{

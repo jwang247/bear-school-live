@@ -38,7 +38,7 @@ export function rehearsalPage(doc){
     }
     if(index===5){
       line('播放完成，请检查控制台的记录。',1102,'#aecac3',28)
-      line(campus?'预期两只小熊、四个小心心、一次鼓掌。':'预期没有小熊、四份礼物、一次鼓掌。',1160,'#aecac3',28)
+      line(campus?'预期两只小熊、四个小心心、一次鼓掌。':'预期两只小熊、四份礼物、一次鼓掌。',1160,'#aecac3',28)
     }
     group.textContent=campus?'领熊组 ⇄':'记录组 ⇄'
     group.disabled=index!==0
