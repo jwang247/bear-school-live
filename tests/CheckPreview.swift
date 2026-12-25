@@ -80,7 +80,7 @@ import WebKit
           }
           tab('seats')
           await new Promise(r=>setTimeout(r,4800))
-          document.getElementById('seatQuery').value='56号';document.getElementById('seekSeat').click()
+          document.getElementById('seatQuery').value='30号';document.getElementById('seekSeat').click()
         }
         if(op==='log'){tab('log')}
         if(op==='prefs'){tab('prefs')}

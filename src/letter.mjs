@@ -1,3 +1,4 @@
+import {AISLES,PAIR_GAP,ROW_PITCH} from './seat-metrics.mjs'
 import {clamp,ease} from './rules.mjs'
 const {cos,sin,PI}=Math
 const ramp=(d,a,b)=>ease(clamp((d-a)/(b-a),0,1))
@@ -7,12 +8,12 @@ const pulse=(d,a,b,c,e)=>ramp(d,a,b)*(1-ramp(d,c,e))
 // legible, and the cone is clipped to the classroom below the blackboard.
 function spotlight(c,cx,cy,d){
   const k=pulse(d,0,1.12,9.74,10.97)
-  const width=101+5*sin(d*2.4)
+  const width=128+5*sin(d*2.4)
   c.save()
   c.beginPath();c.rect(0,240,900,946);c.clip()
   c.globalAlpha=k
   c.save()
-  c.translate(cx,cy);c.scale(width,64)
+  c.translate(cx,cy);c.scale(width,80)
   const night=c.createRadialGradient(0,0,.66,0,0,1.59)
   // Let the class come back into view as the cheering starts.
   c.globalAlpha=k*(1-.46*pulse(d,5.49,6.39,9.88,10.94))
@@ -28,7 +29,7 @@ function spotlight(c,cx,cy,d){
   cone.addColorStop(1,'#ffecbe37')
   c.fillStyle=cone
   c.beginPath();c.moveTo(ox-14,top);c.lineTo(ox+14,top)
-  c.lineTo(cx+width,cy);c.ellipse(cx,cy,width,53,0,0,PI)
+  c.lineTo(cx+width,cy);c.ellipse(cx,cy,width,67,0,0,PI)
   c.closePath();c.fill()
   for(let i=0;i<23;i++){
     const y=(.317*i+.21*d)%1,dx=sin(i*64+d)*(.84*y*width+6)
@@ -39,26 +40,26 @@ function spotlight(c,cx,cy,d){
   c.globalAlpha=k
   c.shadowColor='#ffd668';c.shadowBlur=10
   c.lineWidth=2.5;c.strokeStyle='#ffdf85'
-  c.beginPath();c.ellipse(cx,cy,width,53,0,0,PI*2);c.stroke()
+  c.beginPath();c.ellipse(cx,cy,width,67,0,0,PI*2);c.stroke()
   c.lineWidth=1.2;c.strokeStyle='#fff6cc'
-  c.beginPath();c.ellipse(cx,cy,width+5,57,0,0,PI*2);c.stroke()
+  c.beginPath();c.ellipse(cx,cy,width+5,71,0,0,PI*2);c.stroke()
   c.restore()
 }
 export function loveLetter({ctx,heart,box,label,line,glimmer,envelope,spark},s){
-  const {p,d,mate,other}=s,c=ctx(),cx=(p.x+other.x)/2,cy=p.y-34
+  const {p,d,mate,other}=s,c=ctx(),cx=(p.x+other.x)/2,cy=p.y-43
   const side=p.seat%2?-1:1
   spotlight(c,cx,cy,d)
   const light=pulse(d,.42,1.09,9.43,10.76)
   for(let j=0;j<8;j++){
     const a=j*PI/4+d*.76
-    const x=cx+105*cos(a),y=cy+57*sin(a)
+    const x=cx+132*cos(a),y=cy+71*sin(a)
     spark(x,y,light*(3.4+2*sin(d*6+j)),a)
   }
   // The card reaches the second desk before it opens. An unclaimed
   // envelope stays sealed on the empty desk for the rest of the scene.
   const pass=ramp(d,1.47,3.46),open=mate?ramp(d,3.5,4.27):0
   const seal=pulse(d,.46,1.18,mate?5.73:9.28,mate?6.94:10.7)
-  const x=p.x+side*17+side*pass*(mate?45:67)
+  const x=p.x+side*22+side*pass*(PAIR_GAP-22-(mate?29:0))
   const y=p.y-14-9*sin(pass*PI)+pass*(mate?2:8)+open*3
   glimmer(x,y,44*seal,'#ffb8bf',.32*seal)
   envelope(x,y,open,seal*.79,side*(.16*sin(d*3)-.15*pass))
@@ -78,7 +79,7 @@ export function loveLetter({ctx,heart,box,label,line,glimmer,envelope,spark},s){
   if(d<5.8||d>=10)return
   // Shouts move through the free aisles in several short waves.
   for(let i=0;i<9;i++){
-    const col=i%3,ax=232+218*col,ay=326+Math.floor(i/3)*242+48*col
+    const col=i%2,ax=AISLES[col+1],ay=336+Math.floor(i/2)*ROW_PITCH+48*col
     if(Math.abs(ax-cx)<130&&Math.abs(ay-cy)<86)continue
     const dt=d-5.8-((i*7)%9)*.31
     const k=pulse(dt,0,.21,1.02,1.33)

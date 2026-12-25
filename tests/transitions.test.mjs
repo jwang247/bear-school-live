@@ -39,7 +39,7 @@ test('本班最后五秒，只有还没入座的小心心会等下一班，其�
   assert.equal(g.receipts.get('棒棒糖'),4)
 })
 test('整个教室没有空位时普通观众不能靠口令进入等候名单',()=>{
-  const g=setup(56)
+  const g=setup(30)
   for(const text of ['我在哪','上课','换装','1','入座','留座','预约','换位 2号'])g.handle({name:'云',text})
   assert.equal(g.next.size,0)
   g.gift('云','小心心',3)

@@ -8,7 +8,7 @@ export const chatPages=[
   [sendHint,['圣诞快乐','点灯下雪'],['鼓掌','攒掌声'],['点赞','飘爱心'],['我在哪','找小熊']],
   [sendHint,['薯片','偷吃零食'],['午睡','趴桌睡觉'],['火锅','同桌开锅'],['坐好','通过巡查']],
   [sendHint,['换颜色','白熊↔棕熊'],['换装','换套衣服'],['换座','随机空位'],['香蕉','抢答示例']],
-  ['替换昵称或座号',['我在哪','查座号'],['邀请同桌 小满','坐到一起'],['换位 56号','互换座位'],[['同意','拒绝'],'回复邀请']]
+  ['替换昵称或座号',['我在哪','查座号'],['邀请同桌 小满','坐到一起'],['换位 30号','互换座位'],[['同意','拒绝'],'回复邀请']]
 ]
 // Four choices in the same blackboard area. The last page borrows width
 // from the seat lookup so the example with a target name stays legible.

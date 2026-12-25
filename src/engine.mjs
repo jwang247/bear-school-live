@@ -3,13 +3,12 @@ import {SHUTTER,CAUGHT,STAND as SWAN_STAND,RELEASE as SWAN_RELEASE} from './cere
 import {SWISH} from './basketball.mjs'
 import {validAvatar} from './avatar.mjs'
 import {guestCast,availableName} from './guests.mjs'
-// Four banks of seven double desks. Number from the back, left to right.
-export const GROUPS=4, ROWS=7, COLS=GROUPS*2, SEATS=COLS*ROWS
-export const GROUP_PITCH=218, PAIR_GAP=84, ROW_PITCH=106, PUPIL_SCALE=.715
-export const AISLES=[31,232,450,668,869]
+// Three banks of five double desks. Number from the back, left to right.
+import {GROUPS, ROWS, COLS, SEATS, GROUP_PITCH, PAIR_GAP, ROW_PITCH, PUPIL_SCALE, AISLES} from './seat-metrics.mjs'
+export {GROUPS, ROWS, COLS, SEATS, GROUP_PITCH, PAIR_GAP, ROW_PITCH, PUPIL_SCALE, AISLES}
 export const groupOf=i=>Math.floor(i%COLS/2)
 export function place(i){
-  return {x:450+GROUP_PITCH*(groupOf(i)-(GROUPS-1)/2)+(i%2?1:-1)*PAIR_GAP/2,y:358+ROW_PITCH*Math.floor(i/COLS)}
+  return {x:450+GROUP_PITCH*(groupOf(i)-(GROUPS-1)/2)+(i%2?1:-1)*PAIR_GAP/2,y:390+ROW_PITCH*Math.floor(i/COLS)}
 }
 const aisleIndex=i=>groupOf(i)+i%2
 export const aisle=i=>AISLES[aisleIndex(i)]
@@ -96,13 +95,13 @@ export class SchoolClass{
     this.nextPatrol=28;this.nextAmbient=25;this.nextShow=this.time+6;this.lastQuiz=-1;this.stackQuizzes=[]
     this.demoList=DEMO_NAMES.slice()
     if(this.live){
-      const cast=guestCast(hash(this.guestSeed+'/'+this.route),this.guests,this.next,COLS)
+      const cast=guestCast(hash(this.guestSeed+'/'+this.route),this.guests,this.next,COLS,ROWS)
       this.guests=cast.map(guest=>this.#seat({name:guest.name,hearts:0},guest.seat,guest))
       this.nextGuest=this.nextGesture=this.time+1.6;this.guestTurn=0
     }
     this.#fillSeats()
     if(prefill&&this.demo){
-      const seats=Array.from({length:SEATS},(_,i)=>i).filter(i=>fullDemo||![11,20,38,51].includes(i))
+      const seats=Array.from({length:SEATS},(_,i)=>i).filter(i=>fullDemo||![11,17,19,25].includes(i))
       for(let i=0;i<seats.length;i++)this.#heart(this.demoList[i],1,'',seats[i])
       this.demoN=seats.length
       this.lesson();this.age=12;this.lastQuiz=0;this.startQuiz(0)
@@ -147,7 +146,7 @@ export class SchoolClass{
       this.emit('photo')
     }else if(this.phase==='exit'){
       this.emit('departure')
-      // Stagger exits along the three inner aisles and both outer lanes.
+      // Stagger exits along both inner aisles and both outer lanes.
       const nextAt=AISLES.map(()=>0),speed=492
       for(const p of this.list().sort((a,b)=>a.y-b.y||a.seat-b.seat)){
         const lane=aisle(p.seat),j=aisleIndex(p.seat),edge=j===0||j===GROUPS
@@ -476,11 +475,12 @@ export class SchoolClass{
     p.mischief++;p.mischiefAt=this.time
     const busy=this.list().filter(o=>o.penalty).map(o=>o.penalty.x)
     // An independent paper plane still sends the guide to 693. The second
-    // catch frees 327 as usual. A third pupil stands at the side aisle exit.
+    // catch frees 327 as usual. A third pupil stands to the left of the red carpet.
     const frontBusy=frontGift(this.giftFx?.kind)
-    const slots=frontBusy?[573,327,AISLES[1]]:[450,573,327,689,211]
+    const sideSpot=222
+    const slots=frontBusy?[573,327,sideSpot]:[450,573,327,689,211]
     const x=slots.find(v=>!busy.includes(v))
-    const y=x===AISLES[1]?1055:1120
+    const y=x===sideSpot?1055:1120
     p.penalty={x,end:0,kind:t.kind}
     // Allow a complete eight-second stand, even from the two rear corners.
     if(candy)p.penalty.candy=true

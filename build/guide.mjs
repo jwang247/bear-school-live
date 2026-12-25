@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {lessonOrder,lessonStarts,lessonDuration} from '../src/showcase.mjs'
 import {writeLookup,giftNotes} from './lookup.mjs'
 
-assert.deepEqual([GROUPS,ROWS,COLS,SEATS],[4,7,8,56],'update the reference seating chart when changing geometry')
+assert.deepEqual([GROUPS,ROWS,COLS,SEATS],[3,5,6,30],'update the reference seating chart when changing geometry')
 assert.deepEqual(lessonOrder,GIFTS.map(row=>row[1]))
 assert.deepEqual(Object.keys(giftNotes).sort(),['heart',...Object.keys(GIFT_SECONDS)].sort())
 assert.deepEqual(Object.keys(giftNotes).sort(),lessonOrder.slice().sort())

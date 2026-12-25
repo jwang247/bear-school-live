@@ -567,22 +567,22 @@ function tag(p,g,t){
   const isAward=g.honors&&(g.honors.best===p||g.honors.naughty===p)
   if(g.phase==='exit')return
   const focused=g.focus?.id===p.key||g.check?.id===p.key||isAward
-  let x=clamp(p.x,45,855),y=walking?p.y-101:!p.penalty&&!isAward?p.y+12:p.y+18
+  let x=clamp(p.x,55,845),y=walking?p.y-125:!p.penalty&&!isAward?p.y+16:p.y+20
   if(p.x<12||p.x>888||p.y>1192)return
-  const w=isAward||p.penalty?96:81
-  if(walking)y=clamp(y,271,1169)
+  const w=walking?96:104
+  if(walking)y=clamp(y,291,1169)
   let paperCol=focused?'#ffe080':'#fff6dd'
-  box(x-w/2,y-10,w,24,10,'#7e482e80')
-  box(x-w/2,y-13,w,24,10,paperCol,focused?'#ae5a29':'#cf9862',focused?2.4:1.4)
-  font(17.8,850);c.fillStyle=ink
-  if(drawID(c,p,x,y-1,w,t-p.joined,g.phase==='photo',17.8))avatar(p,x-w/2+11.8,y-1,9.35)
+  box(x-w/2,y-13,w,31,12,'#7e482e80')
+  box(x-w/2,y-17,w,31,12,paperCol,focused?'#ae5a29':'#cf9862',focused?2.4:1.4)
+  font(23,850);c.fillStyle=ink
+  if(drawID(c,p,x,y-1.5,w,t-p.joined,g.phase==='photo'))avatar(p,x-w/2+15,y-1.5,12)
   if(g.check?.id===p.key||p.penalty||p.tagEnd>g.time&&g.active&&!walking&&!p.tag.startsWith('★')){
     let warn=g.check?.id===p.key||p.penalty
     let text=warn?(p.penalty?(p.penalty.end?max(0,Math.ceil(p.penalty.end-g.time))+'秒':'!'):'?'):p.tag
-    let ty=clamp(p.y-58+(warn?sin(t*7)*2:0),245,1150)
+    let ty=clamp(p.y-75+(warn?sin(t*7)*2:0),288,1150)
     if(walking)ty=clamp(y+34,297,1140)
     if(p.penalty&&!walking)ty=p.y-94
-    let tx=clamp(x+(p.seat%2?1:-1)*(atDesk?37:32),50,850),tw=clamp(text.length*18+12,34,94)
+    let tx=clamp(x+(p.seat%2?1:-1)*(atDesk?48:34),50,850),tw=clamp(text.length*18+12,34,94)
     if(g.check?.id===p.key&&p.seat%COLS===0)tx=x+32
     if(g.check?.id===p.key&&p.seat%COLS===COLS-1)tx=x-32
     box(tx-tw/2,ty-15,tw,31,13,warn?'#db4938':teal,white,2)
@@ -592,14 +592,14 @@ function tag(p,g,t){
   if((g.check?.id===p.key||g.focus?.id===p.key)&&!walking&&!isAward){
     const active=g.check?.id===p.key?'#ff5a40':'#ffce54'
     for(let side of [-1,1]){
-      let dx=x+side*(37+2*sin(t*5));star(dx,p.y-30,6,active,white,4,.31,1.5,t*2)
+      let dx=x+side*(48+2*sin(t*5));star(dx,p.y-39,7,active,white,4,.31,1.5,t*2)
     }
   }
   if(!p.trouble||walking)return
   if(p.trouble.kind==='nap'){
     for(let i=0;i<2;i++){
       let k=(t*.52+i*.5)%1
-      label('z',x+16+k*14,p.y-41-k*28,13+7*k,'#48759a','center',28,850,white,3)
+      label('z',x+21+k*18,p.y-54-k*36,16+9*k,'#48759a','center',28,850,white,3)
     }
   }else if(p.trouble.kind==='pot'&&p.trouble.owner===p.key){
     let sx=x+(!p.trouble.linked?0:(p.seat%2?-PAIR_GAP/2:PAIR_GAP/2))

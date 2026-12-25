@@ -156,7 +156,7 @@ test('跳过墨镜表演仍保留全套装扮，清场后同名小熊不继承',
   const g=new SchoolClass({demo:true}),play=lessons(g,10),p=g.spots[26]
   assert.equal(g.giftFx.kind,'glasses');assert.equal(g.giftFx.id,p.key)
   play.jump('principal');assert.equal(g.giftFx.kind,'principal')
-  assert.equal(g.giftFx.id,g.spots[36].key);assert.ok(g.spots[36].principal)
+  assert.equal(g.giftFx.id,g.spots[20].key);assert.ok(g.spots[20].principal)
   assert.ok(p.glasses&&p.bossSuit)
   g.advance();assert.ok(p.glasses&&p.bossSuit)
   g.gift(p.name,'小心心');g.advance();g.advance();g.advance()
@@ -194,7 +194,7 @@ test('天鹅之梦第 7.6 秒只抓一次，第 8.9 至 12.9 秒原地标记罚�
 })
 
 test('热气球 20 秒，连击只在第 4.6 秒欢迎一次，第 16 秒拍一次校长纪念照',()=>{
-  const g=room(SEATS),p=g.spots[36],events=[]
+  const g=room(SEATS),p=g.spots[20],events=[]
   g.lastQuiz=3
   g.notify=e=>events.push(e.type)
   const before=()=>g.list().map(q=>[q.key,q.seat,q.x,q.y,q.stars,q.mischief])
@@ -239,7 +239,7 @@ test('校长与校霸开演时才互换，变身和换座保留身份，换装�
 
 test('中断天鹅不补发抓捕或遗留罚站，中断校长保留本班装扮且不补发快门',()=>{
   const g=new SchoolClass({demo:true}),play=lessons(g,8),events=[]
-  const p=g.spots[26],head=g.spots[36]
+  const p=g.spots[26],head=g.spots[20]
   g.notify=e=>events.push(e.type)
   play(7.5);play.jump('principal')
   play(5);play.jump('swan')
@@ -252,7 +252,7 @@ test('中断天鹅不补发抓捕或遗留罚站，中断校长保留本班装�
   assert.equal(g.match(head.name).principal,false)
 })
 
-test('棒棒糖飞行 2.1 秒后必被抓，全部 56 席走到前排后罚站满 8 秒并及时回座',()=>{
+test('棒棒糖飞行 2.1 秒后必被抓，全部 30 席走到前排后罚站满 8 秒并及时回座',()=>{
   const g=room(SEATS)
   g.lastQuiz=3
   const emitted=[]
@@ -291,7 +291,7 @@ test('礼物等待既有检查和罚站，结束后不串人，不触发两份�
 
 test('讲台前的四种表演等中间罚站位置腾空才开演，不移动旁边罚站的同学或老师',()=>{
   for(const [gift,kind] of frontGifts){
-    const g=room(SEATS),center=g.spots[51],side=g.spots[55],lead=g.spots[0]
+    const g=room(SEATS),center=g.spots[26],side=g.spots[29],lead=g.spots[0]
     for(const p of [center,side])assert.ok(g.trouble(p,'plane'))
     g.tick(2.2)
     assert.equal(center.penalty.x,450)
@@ -317,7 +317,7 @@ test('讲台前的四种表演等中间罚站位置腾空才开演，不移动�
 
 test('讲台前的四种表演不挪动老师，另有纸飞机时三名罚站学生分开站在两侧',()=>{
   for(const [gift,kind] of frontGifts){
-    const g=room(SEATS),lead=g.spots[0],others=[g.spots[53],g.spots[50],g.spots[51]]
+    const g=room(SEATS),lead=g.spots[0],others=[g.spots[27],g.spots[25],g.spots[26]]
     g.gift(lead.name,gift)
     g.tick(.5)
     assert.deepEqual([g.teacher.x,g.guide.x],[313,587])
@@ -331,6 +331,8 @@ test('讲台前的四种表演不挪动老师，另有纸飞机时三名罚站�
     assert.equal(g.giftFx.kind,kind);assert.equal(lead.mischief,kind==='swan'?1:0)
     assert.equal(others[0].x,573);assert.equal(others[0].penalty.end,end)
     assert.equal(new Set(others.map(p=>p.x)).size,3)
+    for(const [i,p] of others.entries())for(const q of others.slice(i+1))
+      assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>90)
     for(const p of others){
       assert.equal(p.mischief,1);assert.ok(p.penalty.end>g.time)
       assert.ok(p.x<366||p.x>535)
@@ -343,8 +345,8 @@ test('讲台前的四种表演不挪动老师，另有纸飞机时三名罚站�
 
 test('老师巡查到后排时，纸飞机仍向前飞，命中时老师已经走回讲台',()=>{
   const g=room(3),p=g.spots[0]
-  Object.assign(g.guide,{x:31,y:279})
-  g.move(g.guide,[{x:668,y:279},{x:668,y:1055}])
+  Object.assign(g.guide,{x:41,y:279})
+  g.move(g.guide,[{x:593,y:279},{x:593,y:1055}])
   g.gift(p.name,'棒棒糖')
   g.tick(2.05)
   assert.equal(g.guide.x,587);assert.equal(g.guide.y,1150)
@@ -411,7 +413,7 @@ test('下课前排入的天鹅与校长演出按序播完，淘气和纪念照�
 test('演练跳转清除纸飞机罚站、旧目标和旧队列，跳过的镜头不发快门',()=>{
   const g=new SchoolClass({demo:true}),play=lessons(g,4),events=[]
   g.notify=e=>events.push(e.type)
-  play(5);const p=g.spots[43]
+  play(5);const p=g.spots[21]
   assert.ok(p.penalty);g.gift(p.name,'鲜花');assert.equal(g.giftQueue.length,1)
   play.jump('principal')
   assert.equal(p.penalty,null);assert.ok(g.atSeat(p))

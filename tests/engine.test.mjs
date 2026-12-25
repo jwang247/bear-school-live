@@ -14,12 +14,12 @@ function consistent(g){
   }
   if(g.check)assert.ok(g.players.get(g.check.id))
 }
-test('56 个座位坐标、空座、同名去重、候补和离开补位',()=>{
-  const f=plain(56);assert.equal(new Set(f.list().map(x=>JSON.stringify(place(x.seat)))).size,56)
-  f.gift('同学1','小心心');f.gift('同学56','小心心');f.gift('同学56','小心心');assert.equal(f.next.size,1);assert.equal(f.count,56)
+test('30 个座位坐标、空座、同名去重、候补和离开补位',()=>{
+  const f=plain(30);assert.equal(new Set(f.list().map(x=>JSON.stringify(place(x.seat)))).size,30)
+  f.gift('同学1','小心心');f.gift('同学30','小心心');f.gift('同学30','小心心');assert.equal(f.next.size,1);assert.equal(f.count,30)
   assert.equal(chat(f,0,'换座'),false);assert.ok(chat(f,1,'换位 同学2'));assert.equal(f.players.get('同学1').seat,1)
   assert.equal(f.invitations.get('同学2').end,f.time+60);assert.ok(chat(f,2,'同意'));assert.equal(f.players.get('同学1').seat,2)
-  f.leave(f.spots[5]);assert.equal(f.players.get('同学56').seat,5);assert.equal(f.next.size,0);consistent(f)
+  f.leave(f.spots[5]);assert.equal(f.players.get('同学30').seat,5);assert.equal(f.next.size,0);consistent(f)
 })
 test('发同桌邀请后确认、拒绝和超时，无重叠座位',()=>{
   let f=plain(6)
@@ -53,7 +53,7 @@ test('八次鼓掌一次集体庆祝，点赞不改变座位',()=>{
   assert.equal(g.count,2)
 })
 test('满座且有同名连击，未领到小熊的按顺序入场，已经在座的不会续座',()=>{
-  const g=plain(56)
+  const g=plain(30)
   g.gift('同学0','小心心',9);g.gift('球球','小心心',2);g.gift('叶子','小心心',1);g.gift('球球','小心心',5)
   assert.deepEqual(g.snapshot().queue,['球球','叶子'])
   g.leave(g.spots[8])
@@ -62,7 +62,7 @@ test('满座且有同名连击，未领到小熊的按顺序入场，已经在�
   g.gift('蓝莓','鲜花',25);g.gift('山楂','小心心')
   g.advance();g.advance();g.advance()
   assert.deepEqual(g.list().map(p=>p.name),['叶子','山楂']);assert.equal(g.next.size,0)
-  assert.equal(g.giftTotal,99)
+  assert.equal(g.giftTotal,73)
 })
 test('角色换装跨班保持，未操作的普通观众不会被虚构入座',()=>{
   let f=plain(2);chat(f,0,'换颜色');chat(f,0,'换装');let p=f.spots[0]

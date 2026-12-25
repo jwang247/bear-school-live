@@ -1,3 +1,4 @@
+import {AISLES,ROWS,ROW_PITCH} from './seat-metrics.mjs'
 import {clamp,ease} from './rules.mjs'
 import {prankPose,principalPose,CAUGHT,STAND,RELEASE,SHUTTER} from './ceremony.mjs'
 const {cos,sin,PI}=Math,TAU=2*PI
@@ -93,17 +94,17 @@ export function ceremonyPainter({ctx,line,poly,box,label,star,circle,oval,glimme
       }
       c.restore()
     }
-    for(let x of [232,450,668]){
+    for(let x of AISLES.slice(1,-1)){
       for(let i=0;i<15;i++){
         const y=286+i*52.4,luminance=.5+.5*sin(i*.9+d*6.25)
-        if(x===450&&Math.abs(q.y-y-22)<42)continue
+        if(x===AISLES[1]&&Math.abs(q.y-y-22)<42)continue
         glimmer(x,y,11+6*luminance,gold,.41+.45*luminance)
         star(x,y,3+5*luminance,ivory,'#dc8e24',4,.37,1,d*.45)
       }
     }
-    // A runway lights up progressively along the existing central aisle.
+    // A runway lights up progressively along the first inner aisle.
     for(const side of [-1,1]){
-      const edge=450+side*23
+      const edge=AISLES[1]+side*24
       const start=1027-763*ramp(d,1.1,4.27)
       line([edge,1027,edge,start],'#f9b936',2.1)
       for(let j=0;j<36;j++){
@@ -115,9 +116,9 @@ export function ceremonyPainter({ctx,line,poly,box,label,star,circle,oval,glimme
       }
     }
     // Two banks of pennants, raised as the principal passes each row.
-    for(let j=0;j<7;j++){
+    for(let j=0;j<ROWS;j++){
       for(let side of [-1,1]){
-        const x=450+side*218,y=317+j*106
+        const x=AISLES[side<0?1:2]+side*13,y=337+j*ROW_PITCH
         const lift=ramp(d,1+.18*j,1.48+.18*j)
         if(!lift)continue
         c.save();c.translate(x,y);c.scale(side*lift,lift)
@@ -151,8 +152,8 @@ export function ceremonyPainter({ctx,line,poly,box,label,star,circle,oval,glimme
     if(d>7.78&&d<13.63){
       for(const side of [-1,1]){
         const k=pulse(d,7.8,8.36,12.98,13.55)
-        glimmer(450+side*20,q.y-21,13,ivory,.65*k)
-        spark(450+side*20,q.y-21,5.7*k,.2*sin(d))
+        glimmer(q.x+side*20,q.y-21,13,ivory,.65*k)
+        spark(q.x+side*20,q.y-21,5.7*k,.2*sin(d))
       }
     }
     // Twin golden fountain jets are confined to the front aisle.

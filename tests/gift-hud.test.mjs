@@ -25,7 +25,7 @@ test('完整演练保留教室和名牌，校长纪念照只存一张，实时�
     if(g.tour!=null)seen.add(lessonOrder[g.tour])
     if(g.giftFx){
       for(const p of g.list()){
-        if(g.atSeat(p))assert.equal(alpha(p.x,p.y+11),255,'missing nameplate at '+p.seat+' s='+t)
+        if(g.atSeat(p))assert.equal(alpha(p.x,p.y+15),255,'missing nameplate at '+p.seat+' s='+t)
       }
       if(['duck','glasses','swan'].includes(g.giftFx.kind)){
         assert.equal(alpha(350,296),0,'a gift covered the classroom at '+t)

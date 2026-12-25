@@ -24,28 +24,28 @@ export function giftScene(g){
   const d=g.time-fx.at,kind=fx.kind,mate=g.players.get(fx.mate),target=g.players.get(fx.target)
   const [name,,title]=gifts.get(kind)
   const other=mate||place(p.seat^1)
-  let line='',x=p.x,y=p.y-40,w=167
+  let line='',x=p.x,y=p.y-48,w=205
   switch(kind){
     case 'douyin':
       line=d<.7?'课桌借我当舞台！':d<3.2?'左扭扭，右扭扭！':d<4?'老师来了！':'我一直在看书呀'
       // Keep the leap and the landing inside the lens as well as the dance.
       y-=52*(sin(PI*clamp(d/.7,0,1))+sin(PI*clamp((d-3.8)/.8,0,1)))
-      w=196
+      w=236
       if(d>2.5)x+=ramp(d,2.5,3.5)*(p.seat%2?25:-25)
       break
     case 'beer':{
       line=d<1.1?'吹一个超大的泡泡':d<3.65?'糟糕，飞起来啦！':'啵！落地成功'
-      const a=bubblePose(p,d);x=a.x;y=a.y-40;w=215
+      const a=bubblePose(p,d);x=a.x;y=a.y-48;w=238
       break
     }
     case 'rose':
-      x=(p.x+other.x)*.5;w=190;y+=3
+      x=(p.x+other.x)*.5;w=244;y+=3
       line=d<1.35?'嘘，别让老师发现':mate?'这朵玫瑰送给你':'玫瑰放在同桌桌上'
       break
     case 'love':{
       const peek=mate?ramp(d,3.9,4.89)*(1-ramp(d,5.8,6.82)):0
       x=lerp((p.x+other.x)*.5,other.x,.79*peek)
-      w=198-59*peek;y+=4
+      w=250-77*peek;y+=4
       line=d<1.47?'有封信，只想给你看':d<3.46?'悄悄递给同桌…':
         !mate?'把信留在同桌的桌上':d<4.32?'拆开看看？':d<5.8?'呀，脸都红啦！':
         d<8.84?'哇——哦！全班都看见啦！':'嘘，替我们保密呀！'
@@ -59,7 +59,7 @@ export function giftScene(g){
     case 'flowers':
       line=d<1.95?'老师来发小红花啦':'小红花 +1，掌声送给你'
       x+=(p.seat%2?1:-1)*ramp(d,.55,1.9)*(1-ramp(d,4,5))*34
-      w=191;break
+      w=229;break
     case 'duck':{
       const {player:a,ball:b}=basketball(p,d)
       line=d<LAP_START?'15 号嘉豪登场！':d<3.7?'绕班一圈，出发！':d<5.55?'后排换手，继续跑！':
@@ -80,7 +80,7 @@ export function giftScene(g){
     case 'glasses':{
       line=d<1.5?'墨镜一戴，校霸登场！':d<5.45?'四大保镖，集合！':d<6.9?'老师好！':d<AT_DESK?'护送校霸回座！':d<SEATED?'到啦，请入座！':'护送完毕，墨镜留下！'
       const pos=bossPose(p,d)
-      x=lerp(pos.x,pos.cx,.48*pos.sit);y=pos.y-(d>AT_DESK?30:39);w=pos.front?190:175
+      x=lerp(pos.x,pos.cx,.48*pos.sit);y=pos.y-(d>AT_DESK?46:39);w=pos.front?190:209
       break
     }
     case 'swan':{
@@ -230,8 +230,8 @@ export function giftPainter(brush){
   function exchange({p,d,mate,other,fx}){
     const c=ctx(),sgn=p.seat%2?-1:1,k=ramp(d,.62,2.28)
     const scale=ramp(d,.08,.55)*(1-ramp(d,fx.duration-.37,fx.duration))
-    const x=lerp(p.x+sgn*22,other.x-(mate?sgn*29:0),k)
-    const y=p.y-15-8*sin(k*PI)+(mate?4:12)*k
+    const x=lerp(p.x+sgn*28,other.x-(mate?sgn*36:0),k)
+    const y=p.y-20-10*sin(k*PI)+(mate?5:16)*k
     glimmer(x,y,42*scale,'#ffd6d7',.38)
     c.save();shade(2,2)
     c.translate(x,y);c.rotate(-sgn*(.33-.86*sin(PI*k))+.09*sin(6*d))
@@ -416,7 +416,7 @@ export function giftPainter(brush){
     c.restore()
   }
   // Crop the live view before name tags and notices are painted, keeping
-  // expressions and hand-offs legible even on a phone with 56 occupied seats.
+  // expressions and hand-offs legible even on a phone with 30 occupied seats.
   function closeUp(hud,s){
     const w=s.w,h=w*.666,x=clamp(s.x-w*.5,0,900-w),y=clamp(s.y-h*.5,0,1181-h)
     const canvas=hud.lens??=document.createElement('canvas')

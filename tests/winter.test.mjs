@@ -31,7 +31,7 @@ test('祝福口令从评论进入，礼物表和普通对话不会触发',()=>{
   assert.ok(g.dialog.text.includes('圣诞快乐'))
 })
 test('同一班雪景约 4.6 秒，八秒内合并刷屏，不抢座不变更分数',()=>{
-  const events=[],g=activeClass(56)
+  const events=[],g=activeClass(30)
   g.notify=e=>events.push(e)
   const before=g.list().map(p=>[p.name,p.seat,p.stars,p.mischief])
   assert.ok(greet(g,'同学2'))
@@ -40,7 +40,7 @@ test('同一班雪景约 4.6 秒，八秒内合并刷屏，不抢座不变更分
   assert.ok(g.winterUntil>g.time);g.tick(4.65);assert.ok(g.winterUntil<g.time)
   assert.equal(greet(g),false);g.tick(3.42);assert.equal(greet(g),true)
   assert.equal(events.filter(e=>e.type==='snow').length,2)
-  assert.equal(g.next.size,0);assert.equal(g.count,56);assert.equal(g.next.size,0)
+  assert.equal(g.next.size,0);assert.equal(g.count,30);assert.equal(g.next.size,0)
   assert.deepEqual(before,g.list().map(p=>[p.name,p.seat,p.stars,p.mischief]))
 })
 test('祝福不会打断老师巡查，也不影响等候中的观众',()=>{
@@ -51,7 +51,7 @@ test('祝福不会打断老师巡查，也不影响等候中的观众',()=>{
   assert.ok(greet(g,p.name))
   assert.equal(g.check,check);assert.equal(g.dialog,dialog);assert.equal(g.focus,focus)
   assert.ok(g.handle({name:p.name,text:'坐好'}))
-  const h=activeClass(56)
+  const h=activeClass(30)
   h.gift('新生','小心心');assert.ok(greet(h,'同学1'))
   assert.deepEqual(h.snapshot().queue,['新生'])
   h.advance();assert.equal(greet(h),false)

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
 import {World,Pool,pupilRig} from '../src/models.mjs'
-import {SchoolClass,SEATS} from '../src/engine.mjs'
+import {SchoolClass,SEATS,aisle} from '../src/engine.mjs'
 import {basketball,SWISH,RELEASE,HOOP,RADIUS,COURT} from '../src/basketball.mjs'
 import {giftScene} from '../src/gift-art.mjs'
 import {GIFT_SECONDS} from '../src/rules.mjs'
@@ -24,7 +24,7 @@ function rehearsal(){
     dynamic:new Pool(new Group(),true),
     shadows:{instanceMatrix:{},visible:true},shadow(x,y,width,depth){
       this.shadows.count++
-      if(width===106)this.deskShadows.push([x,y,width,depth])
+      if(width===138&&depth===147)this.deskShadows.push([x,y,width,depth])
     },
     renderer:{render(){}}
   })
@@ -47,11 +47,15 @@ test('满班礼物逐项中断，手势、服装、头饰、桌椅和灯下站�
   const original=rigs.map(visibleParts)
   const furniture=w.deskShadows
   assert.equal(furniture.length,SEATS)
+  for(const [i,[x,y,width,depth]] of furniture.entries()){
+    const p=g.spots[i]
+    assert.deepEqual([x,y,width,depth],[p.x,p.y+35,138,147])
+  }
   const transform=a=>[...a.r.position.toArray(),...a.r.scale.toArray()]
   const positions=new Map(g.list().map(p=>[p.key,transform(w.actors.get(p.key))]))
   const teachers=[w.teacher,w.guide].map(transform)
   for(const [kind,duration] of Object.entries(GIFT_SECONDS)){
-    g.giftFx={kind,duration,id:lead.key,mate:g.buddy(lead).key,target:g.spots[33].key,at:0}
+    g.giftFx={kind,duration,id:lead.key,mate:g.buddy(lead).key,target:g.spots[19].key,at:0}
     for(const d of [.14,duration*.56,duration-.18]){
       w.deskShadows=[]
       w.render(g,d)
@@ -120,8 +124,8 @@ test('嘉豪沿外围连续运球，绕每一个座位恰好一圈，回到起�
       const x=prev.x-o.x,y=prev.y-o.y,u=q.x-o.x,v=q.y-o.y
       assert.ok(Math.hypot(u,v)>60,'crossing seat '+o.seat)
       angles[o.seat]+=Math.atan2(x*v-y*u,x*u+y*v)
-      const dx=Math.max(0,Math.abs(b.x-o.x)-40.5)
-      const dy=Math.max(0,Math.abs(b.screen-o.y-12)-13)
+      const dx=Math.max(0,Math.abs(b.x-o.x)-52)
+      const dy=Math.max(0,Math.abs(b.screen-o.y-16)-18)
       assert.ok(Math.hypot(dx,dy)>RADIUS*b.k,'ball on nameplate '+o.seat)
     }
     prev=q
@@ -131,7 +135,7 @@ test('嘉豪沿外围连续运球，绕每一个座位恰好一圈，回到起�
   assert.ok(basketball(p,RELEASE).player.jump>.9)
 })
 
-test('运球换手及入网特写不切球，结束后还原 56 席',()=>{
+test('运球换手及入网特写不切球，结束后还原 30 席',()=>{
   const {g,w}=rehearsal(),p=g.spots[26]
   g.gift(p.name,'加油鸭')
   assert.equal(g.giftFx.kind,'duck')
@@ -177,7 +181,7 @@ test('运球换手及入网特写不切球，结束后还原 56 席',()=>{
   }
 })
 
-test('从 56 席出发，校霸由保镖沿本侧过道护送回原座，均不跨越同学',()=>{
+test('从 30 席出发，校霸由保镖沿本侧过道护送回原座，均不跨越同学',()=>{
   const {g}=rehearsal()
   for(const p of g.players.values()){
     for(let frame=0;frame<=150;frame++){
@@ -189,7 +193,7 @@ test('从 56 席出发，校霸由保镖沿本侧过道护送回原座，均不�
         const q=pose(p,i/30)
         if(pose===bossPose&&i/30>=DEPART){
           const d=i/30
-          const lane=([20,232,450,668,880])[Math.floor(p.seat%8/2)+p.seat%2]
+          const lane=([20,307,593,880])[Math.floor(p.seat%6/2)+p.seat%2]
           const guards=Array.from({length:4},(_,j)=>guardPose(q,d,j))
           if(d<=SEATED)assert.ok(guards.every(r=>r.size>.18))
           if(d>=FAREWELL)assert.ok(guards.every(r=>r.size===0))
@@ -221,7 +225,8 @@ test('从 56 席出发，校霸由保镖沿本侧过道护送回原座，均不�
     }
     g.giftFx={kind:'flowers',id:p.key}
     const host=teacherVisit(g,2.1)
-    assert.ok(Math.abs(host.x-p.x)<85&&Math.abs(host.y-p.y)<30)
+    assert.equal(host.x,aisle(p.seat))
+    assert.ok(Math.abs(host.y-p.y)<30)
   }
 })
 
@@ -232,7 +237,7 @@ test('校霸回座保留墨镜西装，换装后保留墨镜，小熊和特写�
     const actor=w.actors.get(p.key)
     assert.equal(actor.tux.glasses.visible,shades)
     assert.equal(actor.tux.jacket.visible,suit)
-    assert.equal(actor.r.scale.x,.715)
+    assert.equal(actor.r.scale.x,.93)
     assert.equal(actor.r.position.x,p.x-450)
     assert.ok(Math.abs(actor.r.position.z*SN+800-p.y)<.001)
   }
@@ -277,9 +282,9 @@ test('情书先拆信捂脸再全班起哄，动作在座位上完成。没有�
   assert.equal(play(11).flush.visible,false)
 })
 
-test('校长乘热气球到达、沿正中过道走完七排、合影、回座，礼服可主动换下',async()=>{
+test('校长乘热气球到达、沿左内过道走完五排、合影、回座，礼服可主动换下',async()=>{
   const {principalPose,SHUTTER}=await import('../src/ceremony.mjs')
-  const {g,w}=rehearsal(),p=g.spots[36]
+  const {g,w}=rehearsal(),p=g.spots[20]
   g.gift(p.name,'热气球')
   assert.equal(g.giftFx.kind,'principal')
   let minY=1200,prev=null
@@ -287,7 +292,7 @@ test('校长乘热气球到达、沿正中过道走完七排、合影、回座�
     const d=i/30,q=principalPose(p,d)
     if(q.front&&q.y<1050){
       minY=Math.min(minY,q.y)
-      assert.equal(q.x,450)
+      assert.equal(q.x,307)
       assert.ok(q.scale*46<19)
     }
     if(prev?.front&&q.front)assert.ok(Math.hypot(prev.x-q.x,prev.y-q.y)<20)

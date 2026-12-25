@@ -1,3 +1,4 @@
+import {PUPIL_SCALE} from './seat-metrics.mjs'
 import {frontPosition} from './entrance.mjs'
 import {aisle} from './engine.mjs'
 import {clamp,ease} from './rules.mjs'
@@ -31,7 +32,7 @@ export function bossPose(p,d){
   // Match the equivalent angle on the other side of pi to avoid a full spin.
   const turn=front.turn+mix(facing,side*1.23+(way-side)*Math.PI,turnToDesk)*(1-sit)+(way-side)*Math.PI*sit
   const march=ramp(d,DEPART-.2,DEPART+.24)*(1-ramp(d,SEATED-.42,SEATED))
-  const scale=mix(mix(front.scale,.37,form),.715,inSeat)
+  const scale=mix(mix(front.scale,.37,form),PUPIL_SCALE,inSeat)
   return {...front,walk,stride:stride+march,form,turn,scale,sit,side,way,cx,cy,
     x:mix(cx,p.x,inSeat),y:cy,front:front.front&&d<SEATED,
     tracking:ramp(d,6.68,7.38)*(1-ramp(d,AT_DESK-.28,AT_DESK+.28))}

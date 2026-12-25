@@ -1,3 +1,4 @@
+import {PUPIL_SCALE,AISLES} from './seat-metrics.mjs'
 import {clamp,ease} from './rules.mjs'
 import {CS} from './projection.mjs'
 const {sin,cos,PI,abs}=Math
@@ -25,8 +26,9 @@ export function principalPose(p,d){
   const heading=PI*hold(d,7.57,8.27,10.31,10.94)
   const stage=hold(d,.42,.9,18.8,19.44)
   const scale=front?stage*mix(mix(.403,.88,out),.365,lane):
-    .715*(arrival?1-ramp(d,0,.44):ramp(d,19.44,19.97))
-  const x=front?mix(balloon.x,450,out)+28*jump:p.x
+    PUPIL_SCALE*(arrival?1-ramp(d,0,.44):ramp(d,19.44,19.97))
+  const pass=hold(d,7.38,8.08,13.27,13.99)
+  const x=front?mix(mix(balloon.x,450,out)+28*jump,AISLES[1],pass):p.x
   const y=front?mix(balloon.y,1158,out)-795*walk:p.y
   const h=front?(balloon.h+5)*(1-out)+42*jump+3*abs(beat):0
   const tracking=hold(d,7.5,8.02,13.15,13.87)
@@ -34,10 +36,10 @@ export function principalPose(p,d){
   const bow=hold(d,17.48,17.97,18.16,18.68)
   const pan=ramp(d,6.55,7.56)
   const view=front?{
-    x:mix(Math.max(82,x),450,pan),
+    x:mix(Math.max(82,x),mix(450,AISLES[1],pass),pan),
     y:mix(mix(1085,1111,out),y-31,lane),
     w:mix(298,233,pan)
-  }:{x:p.x,y:p.y-37,w:181}
+  }:{x:p.x,y:p.y-48,w:212}
   return {x,y,h,scale:Math.max(.001,scale),heading,beat,stride,balloon,front,jump,tracking,
     salute,bow,lane,walk,view,seatMix:front?0:1,screen:y-h*CS}
 }
@@ -54,7 +56,7 @@ export function prankPose(p,t,d){
   const peek=hold(d,9.92,10.35,11.42,11.87)
   const reach=hold(d,3.19,3.86,5.13,5.56)
   const beat=sin(d*12.5)*tiptoe
-  const scale=front?.727*hold(d,.59,1.06,13.94,14.47):.715*(arrival?1-ramp(d,.12,.59):ramp(d,14.47,14.96))
+  const scale=front?.727*hold(d,.59,1.06,13.94,14.47):PUPIL_SCALE*(arrival?1-ramp(d,.12,.59):ramp(d,14.47,14.96))
   const x=front?mix(mix(477,t.x+95,sneak)+42*recoil,450,caught):p.x
   const y=front?mix(1157,1135,sneak)+recoil*19:p.y
   const h=front?3*abs(beat)+sneeze*19+20*caughtJump:0

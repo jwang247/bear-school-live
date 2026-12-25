@@ -60,7 +60,7 @@ details{margin-top:5px}
 <header><div class="inner">
 <div class="eyebrow">❄　熊熊小学圣诞联欢会　 /　主播手册 1.9.2</div>
 <h1>弹幕和礼物速查</h1>
-<p>每班 56 席，4 只虚拟小熊入座就开始 20 秒倒计时。观众用小心心领熊，共有 52 个观众席。黑板下沿始终显示 6 种礼物，每 6 秒换页。看到黑板中间的「发弹幕」提示，任选一个黄框，只发框里的口令。比如发「圣诞快乐」，不用打引号或下方的效果文字。</p>
+<p>每班 30 席，4 只虚拟小熊入座就开始 20 秒倒计时。观众用小心心领熊，共有 26 个观众席。黑板下沿始终显示 6 种礼物，每 6 秒换页。看到黑板中间的「发弹幕」提示，任选一个黄框，只发框里的口令。比如发「圣诞快乐」，不用打引号或下方的效果文字。</p>
 </div></header>
 <div class="controls"><div class="inner">
 <div class="bar"><input type="search" id="q" autocomplete="off" aria-label="搜索口令、礼物、效果或主播操作" placeholder="搜口令、礼物、效果或公屏致谢"><button id="clear" type="button">重置</button><span id="count" aria-live="polite"></span></div>

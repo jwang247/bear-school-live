@@ -47,11 +47,11 @@ import WebKit
         const sleep=ms=>new Promise(r=>setTimeout(r,ms))
         const noOverflow=()=>document.documentElement.scrollWidth<=window.innerWidth+1
         insist(!/钻|参考价|价格|抖币/.test(document.documentElement.outerHTML),'no gift prices in handbook or lookup')
-        const opening=['4 只虚拟小熊','每班都会换','随机分配昵称和自绘头像','答题','同桌互动','计分','评奖','合影','不会产生礼物记录','56 席','占 4 席','52 席','舞台和控制台','在座总数','虚拟同学的数量']
+        const opening=['4 只虚拟小熊','每班都会换','随机分配昵称和自绘头像','答题','同桌互动','计分','评奖','合影','不会产生礼物记录','30 席','占 4 席','26 席','舞台和控制台','在座总数','虚拟同学的数量']
         const countdown=['虚拟小熊一入座','20 秒准备倒计时','无需等观众送出小心心']
         const panels=['黑板下沿始终显示「礼物互动」','黑板中间空闲时显示「发弹幕」提示']
         const giftBoard=['12 种礼物','每页 6 种','共 2 页','每 6 秒换页','12 秒一轮','轮到对应礼物时','高亮','真人镜头留位','礼物特写','舞台下方']
-        const chatBoard=['任选一个黄框','只打框里的口令','不用打引号','下方的效果文字','每页 4 项','下方是对应效果','每 5 秒换页','共 4 页','20 秒一轮','15 种玩法','16 条口令','圣诞快乐、鼓掌、点赞、我在哪','薯片、午睡、火锅、坐好','换颜色、换装、换座、香蕉（抢答示例）','我在哪、邀请同桌 小满、换位 56号、同意或拒绝','邀请回复占一项','「同意」和「拒绝」分两个黄框','抢答、巡查、邀请、礼物剧情和颁奖','优先显示','礼物栏始终可见']
+        const chatBoard=['任选一个黄框','只打框里的口令','不用打引号','下方的效果文字','每页 4 项','下方是对应效果','每 5 秒换页','共 4 页','20 秒一轮','15 种玩法','16 条口令','圣诞快乐、鼓掌、点赞、我在哪','薯片、午睡、火锅、坐好','换颜色、换装、换座、香蕉（抢答示例）','我在哪、邀请同桌 小满、换位 30号、同意或拒绝','邀请回复占一项','「同意」和「拒绝」分两个黄框','抢答、巡查、邀请、礼物剧情和颁奖','优先显示','礼物栏始终可见']
         const removed=['换','举手','到','加油','跳','纸飞机','飞纸飞机','扔纸飞机','捣蛋','打小报告','告状','一二','布布','离座','离开','下课']
         const thanksSetup=['互动识别 → 公屏自动致谢','仅 Mac 版可发送','默认关闭','输入昵称、选择礼物','本地模拟文案','点「换一句」','不影响正式发送的抽取顺序','网页版不能发送','平台允许自动发言','当前窗口的账号','无法验证房间号','辅助功能权限','直播中','互动区无遮挡','伴侣主窗','手动框选','关闭「礼物先核对」','开启触发','检查公屏','只检查，不发送','30 秒内','确认自动发送','关闭自动发送']
         const thanksRules=['启用后','当前班级正式受理的新增礼物','核对补发、手动补录、仅记录、等候下一班、演练和评论都不发','12 种礼物各有 5 句致谢','共 60 句','按礼物随机抽取','同一种礼物的 5 句用完再洗牌','新一轮首句与上一轮末句不同','谢谢小满的小心心，小熊来报到啦！','匿名或昵称不合适时改称「你」','全局每 10 秒最多一条','同一观众按昵称每 30 秒最多一条','连送不排队','无法核验窗口来源、直播状态或公屏控件时拒绝发送','暂停课堂或触发、断开、定格、异常或重启都会关闭自动发送','不会覆盖草稿','失败不重试','提交不代表已显示']
@@ -133,7 +133,7 @@ import WebKit
         insist(document.querySelector('#seatMap').textContent.includes('主播可点「离座」'),'manual seat removal')
         insist([...document.querySelectorAll('#chat code,#seatMap code')].every(c=>!removed.includes(c.textContent)),'no retired chat commands in handbook')
         const seats=Array.from(document.querySelectorAll('#room button'))
-        insist(seats.length===56&&document.querySelectorAll('.seatbox').length===28,'seats')
+        insist(seats.length===30&&document.querySelectorAll('.seatbox').length===15,'seats')
         for(let [i,button] of seats.entries()){
           button.click()
           insist(button.getAttribute('aria-pressed')==='true','selected seat')
@@ -149,7 +149,7 @@ import WebKit
         insist(document.querySelector('h1').textContent==='熊熊小学圣诞联欢会','holiday heading')
         const giftHelp=document.querySelector('#gifts').textContent,chatHelp=document.querySelector('#chat').textContent
         insist(['礼物互动','名称和效果','黑板中间显示当前节目','下方不再显示礼物表和口令','教室大小和座位布局保持不变',...giftBoard].every(word=>giftHelp.includes(word)),'visible gift reference')
-        insist(['弹幕互动',...chatBoard,'换颜色','白熊一二和棕熊布布','变身','换角色','邀请同桌 小满','换位 56号','把示例昵称或座号换成对方的','抢答时直接发水果名','红花数','淘气次数','巡查','颁奖','合影'].every(word=>chatHelp.includes(word)),'chat tips and personal scores')
+        insist(['弹幕互动',...chatBoard,'换颜色','白熊一二和棕熊布布','变身','换角色','邀请同桌 小满','换位 30号','把示例昵称或座号换成对方的','抢答时直接发水果名','红花数','淘气次数','巡查','颁奖','合影'].every(word=>chatHelp.includes(word)),'chat tips and personal scores')
         const gifts=Array.from(table.tBodies[0].rows)
         const cues=[0,4,9,14,18,34,39,51,62,77,89,103]
         const effects=['领取昵称小熊','课桌蹦迪','吹泡泡','偷偷送花','纸飞机罚站','班主任表扬','嘉豪打篮球','同桌情书','偷袭老师','圣诞雪球大战','校霸驾到','校长驾到']

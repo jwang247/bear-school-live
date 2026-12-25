@@ -1,3 +1,4 @@
+import {PUPIL_SCALE,COLS,ROW_PITCH} from './seat-metrics.mjs'
 import {principalPose,prankPose} from './ceremony.mjs'
 import {playBasketball,SWISH} from './basketball.mjs'
 import {setFloor,CS} from './projection.mjs'
@@ -91,9 +92,9 @@ function poseDance(a,p,d){
   const hip=sin(d*10.4),squat=abs(sin(d*8))
   const air=sin(PI*clamp(d/.7,0,1))+sin(PI*clamp((d-3.8)/.8,0,1))
   const turn=ramp(d,1.08,1.8)+ramp(d,2.77,3.56)
-  setFloor(a.r,p.x+8*dance*hip,p.y+36*atDesk,42*atDesk+83*air+9*dance*squat)
+  setFloor(a.r,p.x+8*dance*hip,p.y+47*atDesk,54*atDesk+83*air+9*dance*squat)
   a.r.rotation.y=PI*turn+.39*hip*dance
-  a.r.scale.setScalar(.715+.147*atDesk)
+  a.r.scale.setScalar(PUPIL_SCALE+.11*atDesk)
   a.body.rotation.x=.16*dance
   a.body.rotation.z=.23*hip*dance
   a.tail.rotation.y=.66*hip
@@ -305,7 +306,7 @@ function headmaster(a,p,d){
   expression(a,q.salute>.43,q.bow>.7)
 }
 function welcome(a,p,d){
-  const delay=.043*(p.seat%8)+Math.floor(p.seat/8)*.09
+  const delay=.043*(p.seat%COLS)+Math.floor(p.seat/COLS)*.09
   const clap=hold(d-delay,1.29,1.74,6.65,7.4)
   const align=hold(d,7.75,8.35,13.16,13.82)
   if(d>=13.8){
@@ -321,7 +322,7 @@ function welcome(a,p,d){
   }
   if(align>0){
     const q=principalPose(p,d),near=clamp(1-Math.abs(q.y-p.y)/210,0,1)
-    const side=Math.sign(450-p.x)
+    const side=Math.sign(q.x-p.x)
     a.body.position.y+=8*align
     a.head.rotation.set(-.67+.24*align*(1-near),side*.38*align,.035*side*align)
     for(let i=0;i<2;i++)a.arms[i].rotation.set(-.27,0,(i?1:-1)*.17)
@@ -417,7 +418,7 @@ export function playGesture(a,p,g,d,game){
       for(let i=0;i<2;i++)a.arms[i].rotation.set(-1+.77*k,0,(i?1:-1)*(.36+.37*k))
       expression(a,k>.49,d>2.25&&d<3.11)
     }
-  }else if(Math.abs(lead.x-p.x)<176&&Math.abs(lead.y-p.y)<116){
+  }else if(Math.abs(lead.x-p.x)<222&&Math.abs(lead.y-p.y)<ROW_PITCH+10){
     const award=fx.kind==='flowers'
     if(award||fx.kind==='douyin'){
       const k=hold(d,award?1.49:.4,award?2.05:1.03,4.2,4.81)

@@ -82,7 +82,7 @@ test('未领熊、等候中、结算时送礼均只记录',()=>{
   assert.equal(g.giftFx,null);assert.deepEqual(g.giftQueue,[])
   g.advance();g.advance();g.advance()
   assert.equal(g.count,0);assert.equal(g.giftTotal,90);assert.ok(g.standby)
-  const full=room(56)
+  const full=room(30)
   full.gift('候场','小心心')
   for(const [title] of GIFTS.slice(1)){
     full.gift('候场',title)
@@ -123,7 +123,7 @@ test('小心心连击只创建一只，断帧和滚动后追加只差额记账',
 test('连续 117 个不同昵称送心，每位拿到一只且不会自动续班',()=>{
   const g=new SchoolClass(),seen=[]
   for(let i=0;i<117;i++)g.gift('同学'+i,'小心心',i+1)
-  for(let n of [56,56,5]){
+  for(let n of [30,30,30,27]){
     assert.equal(g.count,n);seen.push(...g.list().map(p=>p.name))
     for(let j=0;j<5;j++)g.advance()
   }
@@ -138,10 +138,10 @@ test('礼物演练顺序与清单一致，只有小心心领熊，演练不能�
     const [title,kind,label]=GIFTS[i]
     assert.equal(g.tour,i);assert.equal(g.receipts.get(title),1)
     assert.ok(Math.abs(g.time-lessonStarts[i])<1e-6)
-    assert.equal(g.count,53);assert.equal(g.match('雪梨'),null);assert.ok(g.match('桃酥'))
+    assert.equal(g.count,27);assert.equal(g.match('雪梨'),null);assert.ok(g.match('桃酥'))
     if(GIFT_SECONDS[kind]){
       assert.equal(g.giftFx.kind,kind)
-      assert.equal(g.giftFx.id,g.spots[kind==='candy'?43:kind==='principal'?36:26].key)
+      assert.equal(g.giftFx.id,g.spots[kind==='candy'?21:kind==='principal'?20:26].key)
       assert.equal(g.snapshot().playingGift,label)
       assert.equal(g.giftFx.duration,GIFT_SECONDS[kind])
     }else assert.equal(g.giftFx,null)
@@ -153,8 +153,8 @@ test('礼物演练顺序与清单一致，只有小心心领熊，演练不能�
   assert.equal(events.filter(e=>e.type==='giftFx').length,11)
   const snaps=events.filter(e=>e.type==='giftSnap')
   assert.equal(snaps.length,1);assert.ok(Math.abs(snaps[0].time-119)<1e-6)
-  assert.ok(g.spots[36].principal&&!g.spots[36].glasses&&!g.spots[36].bossSuit)
+  assert.ok(g.spots[20].principal&&!g.spots[20].glasses&&!g.spots[20].bossSuit)
   assert.ok(g.spots[26].glasses&&g.spots[26].bossSuit&&!g.spots[26].principal)
   assert.equal(g.spots[26].mischief,1)
-  assert.equal(g.spots[26].stars,1);assert.equal(g.spots[43].mischief,1)
+  assert.equal(g.spots[26].stars,1);assert.equal(g.spots[21].mischief,1)
 })

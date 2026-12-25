@@ -67,7 +67,7 @@ export function lessons(g,first=0){
     const [gift,id,desc]=GIFTS[index]
     // Simulate a real receipt from someone already seated. Reserve a different
     // sender for the paper plane so its walk back never holds up the next cue.
-    const performer=g.spots[id==='candy'?43:id==='principal'?36:26]||g.list().find(p=>g.atSeat(p)&&!p.penalty)
+    const performer=g.spots[id==='candy'?21:id==='principal'?20:26]||g.list().find(p=>g.atSeat(p)&&!p.penalty)
     const name=index&&performer?performer.name:'桃酥'
     g.skipGift()
     g.notice=null;g.dialog=null;g.focus=null;g.tour=index

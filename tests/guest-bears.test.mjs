@@ -75,6 +75,9 @@ test('每班重新分配虚拟同学的昵称、座位和头像，不继承成�
   for(let i=0;i<8;i++){
     const guests=checkClass(g)
     assert.ok(guests.every(p=>!p.stars&&!p.mischief))
+    assert.ok(guests.every(p=>p.seat>=0&&p.seat<30))
+    assert.equal(new Set(guests.map(p=>Math.floor(p.seat/6))).size,4)
+    assert.equal(new Set(guests.map(p=>Math.floor(p.seat%6/2))).size,3)
     rounds.push(guests.map(({name,seat,badge})=>({name,seat,badge})))
     g.score(guests[0],1,'课堂表扬')
     nextClass(g);noReceipts(g)
@@ -146,18 +149,18 @@ test('真人可按昵称邀请虚拟同学换位，虚拟同学回应后双方�
   checkClass(g,1)
 })
 
-test('四位虚拟同学占用四席，52 位真人满班，下一位排到新班且不重复记账',()=>{
+test('四位虚拟同学占用四席，26 位真人满班，下一位排到新班且不重复记账',()=>{
   const g=new SchoolClass({live:true})
   checkClass(g)
   for(let i=1;i<=SEATS-4;i++)assert.ok(g.gift('直播观众'+i,HEART))
-  checkClass(g,52);assert.equal(g.count,SEATS);assert.equal(g.next.size,0)
+  checkClass(g,26);assert.equal(g.count,SEATS);assert.equal(g.next.size,0)
   assert.ok(g.gift('候场观众',HEART));assert.ok(g.gift('候场观众',HEART,2))
   assert.deepEqual(g.snapshot().queue,['候场观众'])
-  assert.equal(g.count,SEATS);assert.equal(g.giftTotal,55)
+  assert.equal(g.count,SEATS);assert.equal(g.giftTotal,29)
   nextClass(g)
   checkClass(g,1)
   const viewer=g.match('候场观众')
   assert.ok(viewer&&!viewer.guest);assert.equal(viewer.hearts,3)
-  assert.equal(g.next.size,0);assert.equal(g.giftTotal,55)
-  assert.equal(g.receipts.get(HEART),55)
+  assert.equal(g.next.size,0);assert.equal(g.giftTotal,29)
+  assert.equal(g.receipts.get(HEART),29)
 })

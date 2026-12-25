@@ -114,8 +114,8 @@ function markup(standalone){
           <div class="seatSearch"><input type="search" id="seatQuery" placeholder="昵称或座号" aria-label="按昵称或座号查找同学" maxlength="28" autocomplete="off"><button id="seekSeat">查找</button></div>
         </div>
         <div id="seatGroups"></div>
-        <div id="seatmap" role="group" aria-label="从后排到前排，每两人同桌"></div>
-        <div class="legend"><span>上方是后排 · 每两人同桌</span><span><i class="flowers">✿</i> 红花</span><span><i class="mischief">●</i> 淘气</span></div>
+        <div id="seatmap" role="group" aria-label="全班 ${SEATS} 席，从后排到前排，每两人同桌"></div>
+        <div class="legend"><span>上方是后排 · 每排 ${GROUPS*2} 人</span><span><i class="flowers">✿</i> 红花</span><span><i class="mischief">●</i> 淘气</span></div>
       </div>
       <div class="card" id="person" aria-label="选中同学"></div>
       <div class="card"><div class="sub"><strong>等候入场</strong><small id="pair"></small></div><p id="waiting"></p><small>仅限已收到小心心、尚未拿到小熊的观众。满座时按先后补位，收尾阶段自动等下一班。</small></div>

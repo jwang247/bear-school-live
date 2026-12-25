@@ -20,24 +20,24 @@ test('收到小心心后开始 20 秒预备铃，发「换颜色」可切换双�
   g.tick(.1);assert.equal(g.phase,'lesson');assert.equal(g.count,1)
 })
 
-test('集体入场按门口错开，换座不插队，56 人都能在预备铃前坐定',()=>{
+test('集体入场按门口错开，换座不插队，30 人都能在预备铃前坐定',()=>{
   let g=new SchoolClass({demo:false}),users=[]
   g.pick=list=>list[0]
-  for(let i=0;i<56;i++){g.gift('学生'+(i+1),'小心心');users.push(g.match('学生'+(i+1)))}
+  for(let i=0;i<30;i++){g.gift('学生'+(i+1),'小心心');users.push(g.match('学生'+(i+1)))}
   delete g.pick
   for(const side of [true,false]){
     const a=users.filter(p=>(p.x<0)===side).map(p=>p.wait)
-    assert.equal(a.length,28)
+    assert.equal(a.length,15)
     for(let j=1;j<a.length;j++)assert.ok(a[j]-a[j-1]>=.329)
   }
   const last=users.at(-1),delay=last.wait
-  assert.ok(g.swap(last,27))
+  assert.ok(g.swap(last,14))
   assert.equal(last.wait,delay)
   g.tick(2)
   assert.ok(g.dialog.text.includes('等 4 位'))
-  assert.equal(g.toGreet.length,52)
+  assert.equal(g.toGreet.length,26)
   g.tick(13);assert.ok(g.list().every(p=>g.atSeat(p)))
-  assert.equal(g.spots[27],last);assert.equal(g.phase,'board')
+  assert.equal(g.spots[14],last);assert.equal(g.phase,'board')
   g.tick(5);assert.equal(g.phase,'lesson')
 })
 
@@ -72,7 +72,7 @@ test('一分钟试播与实际课堂共用输入，按时完成抢答、点赞�
   at(14.5);assert.equal(g.invitations.size,1)
   at(16);assert.equal(g.spots[6].name,'栗子');assert.equal(g.invitations.size,0)
   at(26);assert.equal(pupil.trouble.kind,'chips');assert.equal(pupil.penalty,null)
-  at(34);assert.ok(g.ovations>0);assert.ok(g.match('桃酥'));assert.equal(g.count,56)
+  at(34);assert.ok(g.ovations>0);assert.ok(g.match('桃酥'));assert.equal(g.count,30)
   at(43);assert.equal(g.phase,'award');assert.ok(g.honors.best&&g.honors.naughty&&g.honors.pair)
   at(52);assert.equal(g.phase,'photo');assert.equal('votes' in g.honors,false)
   at(56);assert.equal(g.phase,'exit')

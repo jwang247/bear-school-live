@@ -407,9 +407,9 @@ export function animateActor(a,p,g,t){
 }
 function chairDesk(root,i){
   let center=place(i),g=makeNode(root);setFloor(g,center.x,center.y)
-  g.scale.set(.778,.722,.735)
-  const c=[0x5f9f86,0xd0a763,0x609da0,0xc96161][groupOf(i)]
-  const line=[0x326858,0x93653d,0x306576,0x8f3f49][groupOf(i)]
+  g.scale.set(1.013,.94,.956)
+  const c=[0x5f9f86,0xd0a763,0xc96161][groupOf(i)]
+  const line=[0x326858,0x93653d,0x8f3f49][groupOf(i)]
   const wood=0xc99570
   for(let s of [-1,1]){
     box(g,line,s*29,25,-18,3.5,23,4,-.09)
@@ -622,7 +622,7 @@ function classroomFloor(scene){
   c.restore()
   // Woven stair runners and a Nordic oval carpet at the front of the room.
   for(const x of AISLES.slice(1,-1)){
-    c.save();c.translate(x,0);c.scale(.69,1);c.translate(-x,0)
+    c.save();c.translate(x,0);c.scale(.87,1);c.translate(-x,0)
     c.fillStyle='#a6543cd0';c.fillRect(x-29,0,58,755)
     c.fillStyle='#b34038';c.fillRect(x-26,0,52,754)
     c.fillStyle='#ffdc93'
@@ -753,7 +753,7 @@ export class World{
     else if(boss)this.entourage(g,t,d,lead,escort,following)
     for(let n=0;n<SEATS;n++){
       const pos=place(n)
-      this.shadow(pos.x,pos.y+27,106,113)
+      this.shadow(pos.x,pos.y+35,138,147)
     }
     for(let p of g.players.values()){
       if(g.phase==='exit'&&p.y<240||p.wait>0&&(p.x<0||p.x>900))continue
@@ -764,15 +764,15 @@ export class World{
       animateActor(a,p,g,t)
       if(lead)playGesture(a,p,g,d,game)
       if(!(p===lead&&this.canvas&&(game?.tracking>0||following||procession)))pool.write(a.r)
-      this.shadow(a.r.position.x+450,a.r.position.z*SN+800,77*a.r.scale.x/PUPIL_SCALE,68,6)
+      this.shadow(a.r.position.x+450,a.r.position.z*SN+800,100*a.r.scale.x/PUPIL_SCALE,88,6)
       if(fx?.kind==='bouquet')continue
       if(!p.trouble||p.path.length||p.penalty)continue
       let q=p.trouble
       if(q.kind==='pot'&&(q.owner===p.key||!q.linked)){
         let x=p.x+(q.linked?(p.seat%2?-PAIR_GAP/2:PAIR_GAP/2):0)
-        this.prop('pot',x,p.y+34,42,.79+.02*sin(t*4.2))
+        this.prop('pot',x,p.y+44,54,1.03+.025*sin(t*4.2))
       }
-      if(q.kind==='chips')this.prop('chips',p.x+15,p.y+29,42+1.5*sin(t*5.2),.8,.16*sin(t*2))
+      if(q.kind==='chips')this.prop('chips',p.x+19,p.y+38,55+2*sin(t*5.2),1.04,.16*sin(t*2))
     }
     for(let k of this.actors.keys())if(!seen.has(k))this.actors.delete(k)
     const subject=g.players.get(g.focus?.id)
