@@ -1,4 +1,4 @@
-import {GIFTS,short,clamp} from './rules.mjs'
+import {GIFTS,clamp} from './rules.mjs'
 
 // The blackboard and gift rail advance independently on the class clock.
 export const GIFT_SECONDS_PER_PAGE=6
@@ -118,7 +118,7 @@ export function interactionBoard(tools){
       g.notice&&!scene?g.notice.text:null
     if(scene){
       const {p,mate,kind,name,title,fx}=scene
-      const who=q=>hud.anonymous?(q.seat+1)+'号':short(q.name,6)
+      const who=q=>hud.anonymous?(q.seat+1)+'号':q.name
       const recipient=mate&&(kind==='love'||kind==='rose')?' 送给 '+who(mate):''
       const count=fx.count>1?' ×'+fx.count:''
       const status=g.tour!=null?'演练 '+(g.tour+1)+'/12':'正在上演'
@@ -127,6 +127,23 @@ export function interactionBoard(tools){
       if(!hud.anonymous)avatar(p,267,1220,16)
       label(who(p)+recipient+'  ·  '+name+count+'  ·  '+title,hud.anonymous?261:292,1220,22,cream,'left',hud.anonymous?511:482,790)
       box(131,1238,638*clamp(1-scene.d/fx.duration,0,1),3,1,gold)
+    }
+    // The second caption lane is free outside gift scenes. Show the
+    // complete ID at once during a lookup or a long-name spotlight.
+    if(!scene&&!hud.anonymous&&g.active&&g.focus){
+      const p=g.players.get(g.focus.id)
+      if(p){
+        const c=ctx()
+        c.font='800 27px "PingFang SC",system-ui,sans-serif'
+        const width=c.measureText(p.name).width
+        if(width>108||g.focus.reason==='#'+(p.seat+1)){
+          const w=clamp(Math.ceil(width)+116,252,686),x=450-w/2
+          box(x,1250,w,46,19,'#fff5d8','#dbad5f',2)
+          box(x+5,1255,78,36,16,'#8d2732')
+          label((p.seat+1)+' 号',x+44,1273,22,cream,'center',69,850)
+          label(p.name,x+w/2+37,1273,27,'#4d3028','center',w-104,850)
+        }
+      }
     }
     if(!msg)return
     const y=scene?1277:1220

@@ -3,7 +3,8 @@ import {beijingTime} from './board-clock.mjs'
 import {SHUTTER} from './ceremony.mjs'
 import {giftScene,giftPainter} from './gift-art.mjs'
 import {interactionBoard,paintChatHints,BOARD_TOP} from './interaction-board.mjs'
-import { shortTime, short, clamp, ease } from './rules.mjs'
+import { shortTime, clamp, ease } from './rules.mjs'
+import {drawID} from './nameplate.mjs'
 import { SEATS,COLS,PAIR_GAP,AISLES } from './engine.mjs'
 
 const {PI,sin,cos,min,max,abs}=Math,TAU=2*PI
@@ -293,7 +294,7 @@ function welcomeBoard(scene,anonymous,quiz,notice){
   }
   box(300,29,300,64,14,tint('#ed4341','#a21231',28,67),'#ffda79',3)
   for(const side of [-1,1])star(450+side*134,60,10,gold,white,5,.5,1,d*.4)
-  const name=anonymous?'熊熊小学':short(scene.p.name,7)+' 校长'
+  const name=anonymous?'熊熊小学':scene.p.name+' 校长'
   label(name,450,61,39,'#fff9d5','center',240,950,'#81182a',4)
   label('热气球  ·  校长驾到',450,118,26,'#ffda7e','center',290,860)
   const message=quiz?(quiz.resolved?'谜底是「'+quiz.answers[0]+'」':'发弹幕猜水果 · '+quiz.clue+'？'):scene.line
@@ -375,8 +376,8 @@ function title(g,t,anonymous,scene,notice,hud){
       const w=126
       box(10,163,w,32,15,'#823626')
       box(10,160,w,32,15,'#fffbe1','#c47a3b',2)
-      avatar(p,28,176,14)
-      label(short(p.name,5),47,177,18,ink,'left',w-42)
+      font(23,850);c.fillStyle=ink
+      if(drawID(c,p,10+w/2,176,w,t-g.focus.at))avatar(p,25,176,12)
     }
   }
   if(g.active&&g.applause){
@@ -390,12 +391,12 @@ function title(g,t,anonymous,scene,notice,hud){
   }
   let q=g.quiz,ch=g.check,subtitle='',main='',pct=0,mainColor=white,showChat=false
   if(ch){
-    main=short(g.players.get(ch.id)?.name||'同学',10)+'  发弹幕「坐好」'
+    main=(anonymous?'同学':g.players.get(ch.id)?.name||'同学')+'  发弹幕「坐好」'
     subtitle='巡查中   ·   '+max(0,ch.end-g.time).toFixed(1)+' 秒'
     pct=(ch.end-g.time)/7;mainColor='#fff393'
   }else if(q){
     if(q.resolved){
-      main=q.winner?short(q.winner,9)+' 答对了！  '+q.answers[0]:'谜底是「'+q.answers[0]+'」'
+      main=q.winner?(anonymous?'同学':q.winner)+' 答对了！  '+q.answers[0]:'谜底是「'+q.answers[0]+'」'
       subtitle=q.winner?'抢答正确   ·   红花 +1':'下一个谜题见';mainColor='#ffe577'
     }else{
       subtitle='发弹幕猜水果  ·  '+Math.ceil(q.end-g.time)+' 秒'
@@ -408,7 +409,7 @@ function title(g,t,anonymous,scene,notice,hud){
   }else if(g.invitations.size&&g.active){
     const [id,req]=[...g.invitations][Math.floor(g.time/4)%g.invitations.size]
     subtitle=(req.swap?'换位申请':'同桌邀请')+'   ·   '+Math.max(0,Math.ceil(req.end-g.time))+' 秒'
-    main=short(g.players.get(req.from)?.name,5)+' → '+short(g.players.get(id)?.name,5)+'  发弹幕「同意」或「拒绝」'
+    main=(anonymous?'同学':g.players.get(req.from)?.name||'同学')+' → '+(anonymous?'同学':g.players.get(id)?.name||'同学')+'  发弹幕「同意」或「拒绝」'
     pct=(req.end-g.time)/60
   }else if(g.ambient&&g.phase==='lesson'){
     subtitle=({butterfly:'星星来访',doze:'布布打瞌睡',wind:'初雪来信'})[g.ambient.kind]+'   ·   '+Math.ceil(g.ambient.until-g.time)+' 秒'
@@ -568,13 +569,13 @@ function tag(p,g,t){
   const focused=g.focus?.id===p.key||g.check?.id===p.key||isAward
   let x=clamp(p.x,45,855),y=walking?p.y-101:!p.penalty&&!isAward?p.y+12:p.y+18
   if(p.x<12||p.x>888||p.y>1192)return
-  let n=short(p.name,4),w=isAward||p.penalty?96:81
+  const w=isAward||p.penalty?96:81
   if(walking)y=clamp(y,271,1169)
   let paperCol=focused?'#ffe080':'#fff6dd'
   box(x-w/2,y-10,w,24,10,'#7e482e80')
   box(x-w/2,y-13,w,24,10,paperCol,focused?'#ae5a29':'#cf9862',focused?2.4:1.4)
-  avatar(p,x-w/2+11.8,y-1,9.35)
-  label(n,x+10.8,y-.6,17.8,ink,'center',w-26,850)
+  font(17.8,850);c.fillStyle=ink
+  if(drawID(c,p,x,y-1,w,t-p.joined,g.phase==='photo',17.8))avatar(p,x-w/2+11.8,y-1,9.35)
   if(g.check?.id===p.key||p.penalty||p.tagEnd>g.time&&g.active&&!walking&&!p.tag.startsWith('★')){
     let warn=g.check?.id===p.key||p.penalty
     let text=warn?(p.penalty?(p.penalty.end?max(0,Math.ceil(p.penalty.end-g.time))+'秒':'!'):'?'):p.tag
@@ -686,7 +687,7 @@ function effects(g,events){
     }else label('z Z',g.guide.x+50,g.guide.y-120+7*sin(g.time*3),33,teal,'left',64,800,white,5)
   }
 }
-function postcard(g,pic,dt){
+function postcard(g,pic,dt,anonymous){
   const data=g.honors
   if(!data||!pic)return
   let k=ease(clamp(dt*3.8,0,1))
@@ -706,8 +707,8 @@ function postcard(g,pic,dt){
   label([date.getFullYear(),date.getMonth()+1,date.getDate()].join('.')+'     /     '+data.count+' 位同学     /     '+data.ovations+' 次掌声',0,488,25,'#98694e')
   line([-338,527,338,527],'#d3ad77',2)
   const a=data.best,b=data.naughty,p=data.pair
-  label('红花之星   '+(a?short(a.name,7) :'继续加油')+'      淘气之星   '+(b?short(b.name,7) :'继续加油'),0,573,28,ink,'center',710)
-  label(p?'默契搭档   '+short(p.a,7)+'  ×  '+short(p.b,7)+'   ·   '+p.n+' 次':'明天见，记得带上好心情',0,628,27,ink,'center',710)
+  label('红花之星   '+(a?(anonymous?'同学':a.name) :'继续加油')+'      淘气之星   '+(b?(anonymous?'同学':b.name) :'继续加油'),0,573,28,ink,'center',710)
+  label(p?'默契搭档   '+(anonymous?'同学':p.a)+'  ×  '+(anonymous?'同学':p.b)+'   ·   '+p.n+' 次':'明天见，记得带上好心情',0,628,27,ink,'center',710)
   save();c.translate(312,424);c.rotate(-.19);c.scale(.84,.84);circle(0,0,61,null,'#cc5136',4);circle(0,0,53,null,'#cc5136',1.5)
   snowCrystal(0,-26,13,0,'#cd4634');label('好样的',0,3,24,'#cc5136');line([-34,23,34,23],red,3);restore()
   for(let i=0;i<steps;i++){let x=i*44-374;if(i%3===1)holly(x,684,.58,.1);else circle(x,684,3,'#86b59a')}
@@ -780,7 +781,7 @@ export class HUD{
       if(this.photoRoute!==g.route||this.lastGame!==g){
         this.photo=this.image();this.photoRoute=g.route;this.lastGame=g
       }
-      postcard(g,this.photo,g.age)
+      postcard(g,this.photo,g.age,this.anonymous)
     }
     if(g.phase==='exit'){
       let a=ease(clamp((g.age-2.65)/1.35,0,1)),height=1850-1940*a

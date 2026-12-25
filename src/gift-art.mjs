@@ -1,6 +1,6 @@
 // Stage decorations share logical coordinates with the actual Three.js actors.
 // Everything is derived from the simulation clock, including the close-up.
-import {GIFTS,clamp,ease,short} from './rules.mjs'
+import {GIFTS,clamp,ease} from './rules.mjs'
 import {basketball,HOOP,SWISH,RELEASE} from './basketball.mjs'
 import {CS} from './projection.mjs'
 import {lapPosition,LAP_START,LAP_END} from './perimeter.mjs'
@@ -559,7 +559,7 @@ export function giftPainter(brush){
     }
     box(250,1374,400,66,15,tint('#de3c3d','#a71e37',1374,66),'#ffca6c',3)
     if(!hud.anonymous)avatar(p,291,1407,23)
-    label(hud.anonymous?'今日校长':short(p.name,8)+' 校长',hud.anonymous?450:471,1408,32,cream,'center',285,900)
+    label(hud.anonymous?'今日校长':p.name+' 校长',hud.anonymous?450:471,1408,32,cream,'center',285,900)
     label('熊熊小学圣诞联欢会 · 校长留影',450,1503,30,cream,'center',551,860)
     snowCrystal(450,1553,14,.16,yellow)
     for(const side of [-1,1])line([450+side*32,1553,450+side*153,1553],yellow,1.6)
